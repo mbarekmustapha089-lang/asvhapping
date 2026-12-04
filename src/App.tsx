@@ -64,9 +64,16 @@ export default function App() {
             'schwarz': '#171717', 'black': '#171717',
             'beige': '#e2d9cc', 'sand': '#e2d9cc'
           };
+          const fixedProductColors: Record<string, Product['colors'][number]> = {
+            'asv-erima-sixwings-hoodie-sand': { id: 'club-purple', name: 'Violett', hex: '#581c87', borderHex: '#3b0764', textColor: '#ffffff', accentHex: '#ffffff' },
+            'asv-erima-sixwings-shorts-black': { id: 'club-sand', name: 'Beige', hex: '#e2d9cc', borderHex: '#cbd5e1', textColor: '#581c87', accentHex: '#581c87' },
+            'asv-erima-sixwings-quarterzip-white': { id: 'deep-black', name: 'Schwarz', hex: '#171717', borderHex: '#262626', textColor: '#ffffff', accentHex: '#ffffff' },
+            'asv-erima-sixwings-quarterzip-purple': { id: 'deep-black', name: 'Schwarz', hex: '#171717', borderHex: '#262626', textColor: '#ffffff', accentHex: '#ffffff' },
+            'asv-erima-sixwings-pants-black': { id: 'club-purple', name: 'Violett', hex: '#581c87', borderHex: '#3b0764', textColor: '#ffffff', accentHex: '#ffffff' }
+          };
           const updated = parsed.map((p: Product) => ({
             ...p,
-            colors: (p.colors || []).map((c) => {
+            colors: fixedProductColors[p.id] ? [fixedProductColors[p.id]] : (p.colors || []).map((c) => {
               const knownHex = knownColorHexes[c.name.trim().toLocaleLowerCase('de')];
               if (!knownHex) return c;
               return {
