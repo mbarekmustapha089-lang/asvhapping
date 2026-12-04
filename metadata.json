@@ -1,0 +1,6 @@
+{
+  "name": "ASV Happing Vereinsshop",
+  "description": "Minimalistischer Vereinsshop für den ASV Happing mit anpassbarer Teamkleidung in Lila & Weiß, Kurzhosen und Socken.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
