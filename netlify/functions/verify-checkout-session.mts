@@ -1,4 +1,3 @@
-import type { Config, Context } from '@netlify/functions';
 
 const json = (statusCode: number, body: unknown) => ({
   statusCode,
@@ -6,7 +5,7 @@ const json = (statusCode: number, body: unknown) => ({
   body: JSON.stringify(body)
 });
 
-export default async (request: Request, _context: Context) => {
+export default async (request: Request) => {
   if (request.method !== 'GET') return json(405, { error: 'Method not allowed' });
   const secretKey = process.env.STRIPE_SECRET_KEY;
   const sessionId = new URL(request.url).searchParams.get('session_id');
