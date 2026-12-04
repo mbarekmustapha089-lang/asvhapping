@@ -9,7 +9,7 @@ export const CLUB_INFO = {
   city: 'Happing (Rosenheim)',
   homeGround: 'Sportanlage ASV Happing, Happinger Str. 77, 83026 Rosenheim (Deutschland)',
   currentBatchDeadline: '15. des Monats',
-  pickupPoint: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim (Deutschland)',
+  pickupPoint: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
   pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr & an Heimspieltagen',
   partnerBrand: 'Erima® Sportswear',
   logoUrl: 'https://www.btv.de/.imaging/mte/btv/logo-300hw/vereine/imported/asv-happing/logoImage/LOGO_ASV_HAPPING.jpg.jpeg'
@@ -95,7 +95,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim (Deutschland)',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -115,7 +115,7 @@ export const PRODUCTS: Product[] = [
     price: 37.90,
     adultPrice: 37.90,
     originalPrice: 42.90,
-    category: 'Trikots & Funktionsshirts',
+    category: 'Hoodies & Pullover',
     gender: 'Herren / Unisex',
     colors: [
       {
@@ -146,7 +146,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -197,7 +197,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -250,7 +250,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -271,7 +271,7 @@ export const PRODUCTS: Product[] = [
     kidsPrice: 21.90,
     adultPrice: 21.90,
     originalPrice: 39.95,
-    category: 'Trainingstops & Jacken',
+    category: 'Hosen',
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
@@ -303,7 +303,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -324,7 +324,7 @@ export const PRODUCTS: Product[] = [
     kidsPrice: 18.90,
     adultPrice: 18.90,
     originalPrice: 42.95,
-    category: 'Trainingstops & Jacken',
+    category: 'Hosen',
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
@@ -356,7 +356,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -413,7 +413,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -466,7 +466,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -487,7 +487,7 @@ export const PRODUCTS: Product[] = [
     kidsPrice: 21.90,
     adultPrice: 23.90,
     originalPrice: 29.95,
-    category: 'Hoodies & Pullover',
+    category: 'Trainingstops & Jacken',
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
@@ -519,7 +519,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -552,9 +552,7 @@ export const PRODUCTS: Product[] = [
       }
     ],
     sizes: [
-      { size: 'S (ca. 35 L)', available: true, stockNote: 'Auf Lager', price: 29.90, isKids: false },
-      { size: 'M (ca. 55 L)', available: true, stockNote: 'Auf Lager', price: 29.90, isKids: false },
-      { size: 'L (ca. 80 L)', available: true, stockNote: 'Auf Lager', price: 29.90, isKids: false }
+      { size: 'S (ca. 35 L)', available: true, stockNote: 'Auf Lager', price: 29.90, isKids: false }
     ],
     description:
       'Die ultimative Erima® SIX WINGS Sporttasche 7232407 mit integriertem Bodenfach zur sauberen Trennung von Schmutzwäsche oder Stollen- und Hallenschuhen.',
@@ -574,7 +572,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '3–5 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -627,7 +625,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '5–8 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -681,7 +679,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '3–5 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   },
@@ -714,9 +712,7 @@ export const PRODUCTS: Product[] = [
       }
     ],
     sizes: [
-      { size: 'S (ca. 28 L)', available: true, stockNote: 'Auf Lager', price: 12.90, isKids: false },
-      { size: 'M (ca. 50 L)', available: true, stockNote: 'Auf Lager', price: 12.90, isKids: false },
-      { size: 'L (ca. 76 L)', available: true, stockNote: 'Auf Lager', price: 12.90, isKids: false }
+      { size: 'Einheitsgröße', available: true, stockNote: 'Auf Lager', price: 12.90, isKids: false }
     ],
     description:
       'Klassische Erima® Knit Beanie für den ASV Happing mit praktischer Ausstattung und offiziellem Vereinsflock.',
@@ -737,7 +733,7 @@ export const PRODUCTS: Product[] = [
     deliveryInfo: {
       estimatedDays: '3–5 Werktage',
       pickupAvailable: true,
-      pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
+      pickupLocation: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
       pickupTimes: 'Jeden Donnerstag 17:30 – 19:30 Uhr'
     }
   }
