@@ -311,7 +311,13 @@ export default function CartDrawer({
                 </label>
                 <div className="flex items-center gap-1">
                   <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-neutral-900 text-white tracking-wider">VISA</span>
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white tracking-wider">MC</span>
+                  <span aria-label="Mastercard" title="Mastercard" className="inline-flex items-center justify-center w-10 h-6 rounded bg-white border border-neutral-200">
+                    <svg viewBox="0 0 40 26" role="img" aria-hidden="true" className="w-8 h-5">
+                      <circle cx="16" cy="13" r="8" fill="#EB001B" />
+                      <circle cx="24" cy="13" r="8" fill="#F79E1B" fillOpacity="0.95" />
+                      <path d="M20 6.1a8 8 0 0 1 0 13.8 8 8 0 0 1 0-13.8Z" fill="#FF5F00" />
+                    </svg>
+                  </span>
                   
                 </div>
               </div>
