@@ -228,13 +228,7 @@ export default function App() {
   }, []);
 
   const handleOpenAdmin = () => {
-    setCurrentView('admin');
-    window.location.hash = '#admin';
-    try {
-      window.history.pushState(null, '', '/admin');
-    } catch {
-      // ignore on restricted hosts
-    }
+    window.location.assign('/admin');
   };
 
   const handleBackToShop = () => {
