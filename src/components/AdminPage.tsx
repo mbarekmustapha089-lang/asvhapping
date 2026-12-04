@@ -75,7 +75,32 @@ export default function AdminPage({
     try {
       const stored = localStorage.getItem('asv_orders');
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (!Array.isArray(parsed)) return [];
+        // Support both the older admin order format and the newer simulated-checkout format.
+        return parsed.map((raw: any) => ({
+          ...raw,
+          orderId: String(raw.orderId ?? raw.orderNumber ?? 'ASV-UNBEKANNT'),
+          timestamp: String(raw.timestamp ?? raw.createdAt ?? new Date().toISOString()),
+          grandTotal: Number(raw.grandTotal ?? raw.total ?? 0),
+          deliveryMethod: raw.deliveryMethod === 'shipping' ? 'shipping' : 'pickup',
+          paymentMethod: raw.paymentMethod ?? 'Nicht bezahlt',
+          status: raw.status === 'unpaid' ? 'neu' : (raw.status ?? 'neu'),
+          cardHolder: raw.cardHolder ?? 'Kunde',
+          customerEmail: raw.customerEmail ?? '',
+          items: Array.isArray(raw.items) ? raw.items.map((item: any) => ({
+            ...item,
+            productName: item.productName ?? 'Artikel',
+            quantity: Number(item.quantity ?? 1),
+            customization: item.customization ?? {
+              includeClubLogo: false,
+              includeBackClubName: false,
+              playerName: '',
+              playerNumber: '',
+              initials: ''
+            }
+          })) : []
+        }));
       }
     } catch {
       // ignore
@@ -351,9 +376,11 @@ export default function AdminPage({
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       const matchesSearch =
-        order.orderId.toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
-        (order.cardHolder && order.cardHolder.toLowerCase().includes(orderSearchQuery.toLowerCase())) ||
-        order.items.some((i) => i.productName.toLowerCase().includes(orderSearchQuery.toLowerCase()));
+        String(order.orderId ?? '').toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
+        String(order.cardHolder ?? '').toLowerCase().includes(orderSearchQuery.toLowerCase()) ||
+        (Array.isArray(order.items) && order.items.some((i) =>
+          String(i.productName ?? '').toLowerCase().includes(orderSearchQuery.toLowerCase())
+        ));
 
       const orderStatus = order.status || 'neu';
       const matchesStatus = orderStatusFilter === 'all' || orderStatus === orderStatusFilter;
