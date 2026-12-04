@@ -320,8 +320,8 @@ export default function CartDrawer({
                 <div className="flex items-center gap-2">
                   <Lock className="w-4 h-4 text-purple-700 shrink-0" />
                   <div>
-                    <p className="text-xs font-semibold text-neutral-900">Demo-Kreditkartendaten</p>
-                    <p className="text-[10px] text-amber-700 mt-0.5">Nur Testwerte verwenden – echte Kartendaten werden nicht angenommen oder gespeichert.</p>
+                    <p className="text-xs font-semibold text-neutral-900">Kreditkartendaten</p>
+                    <p className="text-[10px] text-amber-700 mt-0.5">Demo-Zahlung – keine Abbuchung.</p>
                   </div>
                 </div>
                 <label className="block text-[10px] font-medium text-neutral-600">
@@ -329,7 +329,7 @@ export default function CartDrawer({
                   <input value={demoCardHolder} onChange={(e) => setDemoCardHolder(e.target.value)} autoComplete="off" placeholder="DEMO USER" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
                 </label>
                 <label className="block text-[10px] font-medium text-neutral-600">
-                  Kartennummer (Demo)
+                  Kartennummer
                   <input value={demoCardNumber} onChange={(e) => setDemoCardNumber(e.target.value.replace(/[^0-9 ]/g, '').slice(0, 19))} inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -338,11 +338,11 @@ export default function CartDrawer({
                     <input value={demoExpiry} onChange={(e) => setDemoExpiry(e.target.value.slice(0, 5))} inputMode="numeric" autoComplete="off" placeholder="12/30" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
                   </label>
                   <label className="block text-[10px] font-medium text-neutral-600">
-                    CVC (Demo)
+                    CVC
                     <input value={demoCvc} onChange={(e) => setDemoCvc(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" autoComplete="off" placeholder="000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
                   </label>
                 </div>
-                <p className="text-[10px] text-neutral-500">Demo-Eingaben: 0000 0000 0000 0000 · DEMO USER · 12/30 · 000</p>
+                <p className="text-[10px] text-neutral-500">Testdaten: 0000 0000 0000 0000 · DEMO USER · 12/30 · 000</p>
               </div>
             </div>
 
@@ -360,7 +360,7 @@ export default function CartDrawer({
             {/* Safe badge */}
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500">
               <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Nur Demo-Kartendaten · keine echte Zahlung</span>
+              <span>Demo-Zahlung – keine Abbuchung</span>
             </div>
           </div>
         )}
