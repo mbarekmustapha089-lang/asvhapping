@@ -2080,7 +2080,7 @@ function NewProductModal({
         estimatedDays: '5–8 Werktage',
         pickupAvailable: true,
         pickupLocation: 'Vereinsheim ASV Happing, Happinger Str. 77, 83026 Rosenheim',
-        pickupTimes: 'Jeden Tag ab 14:00 an Heimspieltagen'
+        pickupTimes: 'Jeden Tag ab 14:00 im Shop'
       }
     };
 
