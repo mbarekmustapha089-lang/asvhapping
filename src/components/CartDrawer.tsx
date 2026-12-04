@@ -321,7 +321,7 @@ export default function CartDrawer({
                   <Lock className="w-4 h-4 text-purple-700 shrink-0" />
                   <div>
                     <p className="text-xs font-semibold text-neutral-900">Kreditkartendaten</p>
-                    <p className="text-[10px] text-amber-700 mt-0.5">Demo-Zahlung – keine Abbuchung.</p>
+                    <p className="text-[10px] text-amber-700 mt-0.5">Nur die angegebenen Testkartendaten verwenden.</p>
                   </div>
                 </div>
                 <label className="block text-[10px] font-medium text-neutral-600">
