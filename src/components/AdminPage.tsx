@@ -1881,18 +1881,57 @@ export default function AdminPage({
                 <label className="block text-xs font-semibold text-neutral-700 mb-1">
                   Farbe (Name im Shop-Auswahlfeld)
                 </label>
-                <input
-                  type="text"
-                  value={editingProduct.colors[0]?.name || ''}
-                  onChange={(e) => {
-                    const newColorName = e.target.value;
-                    const updatedColors = editingProduct.colors.map((c, i) =>
-                      i === 0 ? { ...c, name: newColorName } : c
-                    );
-                    setEditingProduct({ ...editingProduct, colors: updatedColors });
-                  }}
-                  className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={editingProduct.colors[0]?.name || ''}
+                    onChange={(e) => {
+                      const newColorName = e.target.value;
+                      const normalized = newColorName.trim().toLocaleLowerCase('de');
+                      const knownColors: Record<string, string> = {
+                        'violett': '#581c87', 'lila': '#581c87', 'purple': '#581c87',
+                        'weiß': '#ffffff', 'weiss': '#ffffff', 'white': '#ffffff',
+                        'schwarz': '#171717', 'black': '#171717',
+                        'beige': '#e2d9cc', 'sand': '#e2d9cc'
+                      };
+                      const matchedHex = knownColors[normalized];
+                      const updatedColors = editingProduct.colors.map((c, i) =>
+                        i === 0 ? {
+                          ...c,
+                          name: newColorName,
+                          ...(matchedHex ? {
+                            hex: matchedHex,
+                            borderHex: matchedHex === '#ffffff' ? '#e2e8f0' : matchedHex === '#581c87' ? '#3b0764' : matchedHex === '#e2d9cc' ? '#cbd5e1' : '#262626',
+                            textColor: matchedHex === '#ffffff' || matchedHex === '#e2d9cc' ? '#581c87' : '#ffffff',
+                            accentHex: matchedHex === '#ffffff' || matchedHex === '#e2d9cc' ? '#581c87' : '#ffffff'
+                          } : {})
+                        } : c
+                      );
+                      setEditingProduct({ ...editingProduct, colors: updatedColors });
+                    }}
+                    className="flex-1 min-w-0 px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
+                  />
+                  <input
+                    type="color"
+                    aria-label="Farbton"
+                    value={editingProduct.colors[0]?.hex || '#581c87'}
+                    onChange={(e) => {
+                      const hex = e.target.value.toLowerCase();
+                      const updatedColors = editingProduct.colors.map((c, i) =>
+                        i === 0 ? {
+                          ...c,
+                          hex,
+                          borderHex: hex === '#ffffff' ? '#e2e8f0' : hex,
+                          textColor: hex === '#ffffff' ? '#581c87' : '#ffffff',
+                          accentHex: hex === '#ffffff' ? '#581c87' : '#ffffff'
+                        } : c
+                      );
+                      setEditingProduct({ ...editingProduct, colors: updatedColors });
+                    }}
+                    className="w-10 h-10 rounded-lg border border-neutral-200 cursor-pointer"
+                  />
+                </div>
+                <p className="text-[10px] text-neutral-500 mt-1">Bei bekannten Farbnamen wird der Farbcode automatisch passend gesetzt. Für Sonderfarben den Farbpicker verwenden.</p>
               </div>
 
               <div className="flex items-center gap-2 pt-2">
