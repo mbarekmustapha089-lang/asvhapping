@@ -222,12 +222,12 @@ export const PRODUCTS: Product[] = [
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
-        id: 'club-sand',
-        name: 'Beige',
-        hex: '#e2d9cc',
-        borderHex: '#cbd5e1',
-        textColor: '#581c87',
-        accentHex: '#581c87'
+        id: 'club-purple',
+        name: 'Violett',
+        hex: '#581c87',
+        borderHex: '#3b0764',
+        textColor: '#ffffff',
+        accentHex: '#ffffff'
       }
     ],
     sizes: makeSizesWithKids(29.90, 29.90),
@@ -275,12 +275,12 @@ export const PRODUCTS: Product[] = [
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
-        id: 'sport-white',
-        name: 'Weiß',
-        hex: '#ffffff',
-        borderHex: '#e2e8f0',
-        textColor: '#581c87',
-        accentHex: '#581c87'
+        id: 'deep-black',
+        name: 'Schwarz',
+        hex: '#171717',
+        borderHex: '#262626',
+        textColor: '#ffffff',
+        accentHex: '#ffffff'
       }
     ],
     sizes: makeSizesWithKids(21.90, 21.90),
@@ -328,10 +328,10 @@ export const PRODUCTS: Product[] = [
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
-        id: 'club-purple',
-        name: 'Violett',
-        hex: '#581c87',
-        borderHex: '#3b0764',
+        id: 'deep-black',
+        name: 'Schwarz',
+        hex: '#171717',
+        borderHex: '#262626',
         textColor: '#ffffff',
         accentHex: '#ffffff'
       }
@@ -438,12 +438,12 @@ export const PRODUCTS: Product[] = [
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
-        id: 'deep-black',
-        name: 'Schwarz',
-        hex: '#171717',
-        borderHex: '#262626',
-        textColor: '#ffffff',
-        accentHex: '#ffffff'
+        id: 'club-sand',
+        name: 'Beige',
+        hex: '#e2d9cc',
+        borderHex: '#cbd5e1',
+        textColor: '#581c87',
+        accentHex: '#581c87'
       }
     ],
     sizes: makeSizesWithKids(29.99, 29.99),
@@ -491,10 +491,10 @@ export const PRODUCTS: Product[] = [
     gender: 'Kinder / Herren / Unisex',
     colors: [
       {
-        id: 'deep-black',
-        name: 'Schwarz',
-        hex: '#171717',
-        borderHex: '#262626',
+        id: 'club-purple',
+        name: 'Violett',
+        hex: '#581c87',
+        borderHex: '#3b0764',
         textColor: '#ffffff',
         accentHex: '#ffffff'
       }
