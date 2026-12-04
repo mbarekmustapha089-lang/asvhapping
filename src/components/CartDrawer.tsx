@@ -321,7 +321,6 @@ export default function CartDrawer({
                   <Lock className="w-4 h-4 text-purple-700 shrink-0" />
                   <div>
                     <p className="text-xs font-semibold text-neutral-900">Kreditkartendaten</p>
-                    <p className="text-[10px] text-amber-700 mt-0.5">Nur die angegebenen Testkartendaten verwenden.</p>
                   </div>
                 </div>
                 <label className="block text-[10px] font-medium text-neutral-600">
@@ -342,7 +341,6 @@ export default function CartDrawer({
                     <input value={demoCvc} onChange={(e) => setDemoCvc(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" autoComplete="off" placeholder="000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
                   </label>
                 </div>
-                <p className="text-[10px] text-neutral-500">Testdaten: 0000 0000 0000 0000 · DEMO USER · 12/30 · 000</p>
               </div>
             </div>
 
