@@ -43,7 +43,7 @@ export default function App() {
           parsed.adminPin = 'fatih123';
           localStorage.setItem('asv_store_settings', JSON.stringify({ ...DEFAULT_STORE_SETTINGS, ...parsed }));
         }
-        return { ...DEFAULT_STORE_SETTINGS, ...parsed };
+        return { ...DEFAULT_STORE_SETTINGS, ...parsed, pickupPoint: CLUB_INFO.pickupPoint, notificationEmail: 'th-sportwelt@outlook.de' };
       }
     } catch {
       // fallback
