@@ -1,9 +1,9 @@
-import type { Config, Context } from '@netlify/functions';
 import { PRODUCTS } from '../../src/data/products';
 
 type IncomingItem = {
   productId: string;
   selectedSize: string;
+  selectedColorName?: string;
   quantity: number;
   customization?: {
     playerName?: string;
@@ -18,7 +18,7 @@ const json = (statusCode: number, body: unknown) => ({
   body: JSON.stringify(body)
 });
 
-export default async (request: Request, _context: Context) => {
+export default async (request: Request) => {
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
 
   const secretKey = process.env.STRIPE_SECRET_KEY;
@@ -57,7 +57,7 @@ export default async (request: Request, _context: Context) => {
       ].filter(Boolean).join(' · ');
       lineItems.push({
         name: product.name,
-        description: [details, 'Farbe: ' + (product.colors[0]?.name || 'Vereinsfarbe')].filter(Boolean).join(' | '),
+        description: [details, 'Farbe: ' + String(item.selectedColorName || product.colors[0]?.name || 'Vereinsfarbe').slice(0, 40)].filter(Boolean).join(' | '),
         unitAmount: amount,
         quantity
       });
