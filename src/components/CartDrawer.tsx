@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Trash2, ShieldCheck, ArrowRight, ShoppingBag, Truck, MapPin, CheckCircle, CreditCard, Lock } from 'lucide-react';
+import { X, Trash2, ShoppingBag, Truck, MapPin, CheckCircle, CreditCard, Lock } from 'lucide-react';
 import { CartItem } from '../types';
 import { CLUB_INFO } from '../data/products';
 
@@ -22,7 +22,6 @@ export default function CartDrawer({
 }: CartDrawerProps) {
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('pickup');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [orderComplete, setOrderComplete] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -35,34 +34,8 @@ export default function CartDrawer({
   const shippingCost = deliveryMethod === 'pickup' ? 0 : subtotal >= 50 ? 0 : 4.90;
   const grandTotal = subtotal + shippingCost;
 
-  const handleCheckout = async () => {
-    setIsCheckingOut(true);
-    setCheckoutError(null);
-    try {
-      sessionStorage.setItem('asv_pending_checkout', JSON.stringify({ items: cartItems, deliveryMethod }));
-      const response = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          deliveryMethod,
-          items: cartItems.map((item) => ({
-            productId: item.productId,
-            selectedSize: item.selectedSize,
-            selectedColorName: item.selectedColor.name,
-            quantity: item.quantity,
-            customization: item.customization
-          }))
-        })
-      });
-      const result = await response.json();
-      if (!response.ok || !result.url) {
-        throw new Error(result.error || 'Stripe konnte nicht gestartet werden.');
-      }
-      window.location.assign(result.url);
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : 'Bitte später erneut versuchen.');
-      setIsCheckingOut(false);
-    }
+  const handleCheckout = () => {
+    setCheckoutError('Kartenzahlung ist derzeit nicht verfügbar. Es werden keine Kartendaten übertragen oder gespeichert.');
   };
 
   return (
@@ -313,35 +286,37 @@ export default function CartDrawer({
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-neutral-900">Sichere Zahlung über Stripe</p>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">Deine Kartendaten gibst du erst auf der verschlüsselten Stripe-Zahlungsseite ein. Visa und Mastercard werden unterstützt.</p>
+                  <p className="text-xs font-semibold text-neutral-900">Kreditkartendaten</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">Kartenzahlung ist aktuell nicht eingerichtet. Bitte gib hier keine echten Kartendaten ein.</p>
                 </div>
               </div>
             </div>
 
-            {/* Stripe Checkout Action */}
-            <button
-              type="button"
-              disabled={isCheckingOut}
-              onClick={handleCheckout}
-              className="w-full py-3 bg-purple-950 text-white rounded-xl text-xs font-bold hover:bg-purple-900 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-75 cursor-pointer"
-            >
-              {isCheckingOut ? (
-                <span>Wird übermittelt...</span>
-              ) : (
-                <>
-                  <span>Jetzt sicher mit Stripe bezahlen</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+            {/* Card form preview only — no card data is collected or transmitted */}
+            <div className="space-y-2">
+              <label className="block text-[11px] font-medium text-neutral-600">Kartennummer</label>
+              <input disabled placeholder="•••• •••• •••• ••••" className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed" />
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-neutral-600 mb-1">Gültig bis</label>
+                  <input disabled placeholder="MM/JJ" className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-neutral-600 mb-1">Prüfnummer (CVC)</label>
+                  <input disabled placeholder="CVC" className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed" />
+                </div>
+              </div>
+              <button type="button" disabled className="w-full py-3 bg-purple-950/50 text-white rounded-xl text-xs font-bold cursor-not-allowed">
+                Kartenzahlung derzeit nicht verfügbar
+              </button>
+            </div>
 
             {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
 
             {/* Safe badge */}
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500">
               <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Sichere Kreditkartenzahlung direkt bei Stripe</span>
+              <span>Keine Kartendaten werden erfasst oder übertragen</span>
             </div>
           </div>
         )}
