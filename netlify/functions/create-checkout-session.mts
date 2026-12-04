@@ -73,6 +73,7 @@ export default async (request: Request) => {
     params.set('mode', 'payment');
     params.set('payment_method_types[0]', 'card');
     params.set('billing_address_collection', 'required');
+    if (deliveryMethod === 'shipping') params.set('shipping_address_collection[allowed_countries][0]', 'DE');
     params.set('customer_creation', 'always');
     params.set('success_url', (process.env.URL || new URL(request.url).origin) + '/?payment=success&session_id={CHECKOUT_SESSION_ID}');
     params.set('cancel_url', (process.env.URL || new URL(request.url).origin) + '/?payment=cancelled');
