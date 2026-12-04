@@ -3,15 +3,6 @@ import { X, Trash2, ShieldCheck, ArrowRight, ShoppingBag, Truck, MapPin, CheckCi
 import { CartItem } from '../types';
 import { CLUB_INFO } from '../data/products';
 
-// Internal merchant routing configuration linked to Zur Kasse button
-// (Account details are kept securely in backend/order data and never shown to buyer)
-const MERCHANT_ACCOUNT = {
-  holder: 'Fatih Akmese',
-  iban: 'DE63711600000008828830',
-  formattedIban: 'DE63 7116 0000 0008 8288 30',
-  notificationEmail: 'th-sportwelt@outlook.de',
-};
-
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -30,10 +21,7 @@ export default function CartDrawer({
   onClearCart
 }: CartDrawerProps) {
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('pickup');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [orderComplete, setOrderComplete] = useState<string | null>(null);
 
@@ -47,42 +35,34 @@ export default function CartDrawer({
   const shippingCost = deliveryMethod === 'pickup' ? 0 : subtotal >= 50 ? 0 : 4.90;
   const grandTotal = subtotal + shippingCost;
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     setIsCheckingOut(true);
-    const orderNum = `ASV-2026-${Math.floor(100000 + Math.random() * 900000)}`;
-
-    // Order transaction object linking the payment directly to the merchant account
-    const transactionRecord = {
-      orderId: orderNum,
-      timestamp: new Date().toISOString(),
-      items: cartItems,
-      grandTotal,
-      deliveryMethod,
-      paymentMethod: 'Kreditkarte',
-      cardLast4: cardNumber.replace(/\D/g, '').slice(-4) || '••••',
-      cardHolder: cardHolder || 'Kunde',
-      // Linked settlement account (DE63711600000008828830 / Fatih Akmese / th-sportwelt@outlook.de)
-      settlementAccount: {
-        accountHolder: MERCHANT_ACCOUNT.holder,
-        iban: MERCHANT_ACCOUNT.iban,
-        notificationEmail: MERCHANT_ACCOUNT.notificationEmail,
-        status: 'AUTHORIZED'
-      }
-    };
-
+    setCheckoutError(null);
     try {
-      const stored = JSON.parse(localStorage.getItem('asv_orders') || '[]');
-      stored.unshift(transactionRecord);
-      localStorage.setItem('asv_orders', JSON.stringify(stored));
-    } catch {
-      // LocalStorage fallback
-    }
-
-    setTimeout(() => {
-      setOrderComplete(orderNum);
+      sessionStorage.setItem('asv_pending_checkout', JSON.stringify({ items: cartItems, deliveryMethod }));
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deliveryMethod,
+          items: cartItems.map((item) => ({
+            productId: item.productId,
+            selectedSize: item.selectedSize,
+            selectedColorName: item.selectedColor.name,
+            quantity: item.quantity,
+            customization: item.customization
+          }))
+        })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.url) {
+        throw new Error(result.error || 'Stripe konnte nicht gestartet werden.');
+      }
+      window.location.assign(result.url);
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : 'Bitte später erneut versuchen.');
       setIsCheckingOut(false);
-      onClearCart();
-    }, 1200);
+    }
   };
 
   return (
@@ -328,82 +308,18 @@ export default function CartDrawer({
                 </div>
               </div>
 
-              {/* Credit Card Inputs */}
-              <div className="space-y-2 bg-white p-3 rounded-xl border border-neutral-200 shadow-2xs">
-                <div>
-                  <label className="block text-[10px] font-medium text-neutral-500 mb-0.5">
-                    Kartennummer
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      placeholder="4532 •••• •••• 8830"
-                      maxLength={19}
-                      value={cardNumber}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, '').slice(0, 16);
-                        const formatted = val.match(/.{1,4}/g)?.join(' ') || val;
-                        setCardNumber(formatted);
-                      }}
-                      className="w-full pl-8 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-mono font-medium text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-purple-600 outline-none transition-colors"
-                    />
-                    <CreditCard className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
+              <div className="bg-white p-3 rounded-xl border border-neutral-200 shadow-2xs flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-800 flex items-center justify-center shrink-0">
+                  <Lock className="w-4 h-4" />
                 </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-medium text-neutral-500 mb-0.5">
-                      Gültig bis (MM/JJ)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="12/28"
-                      maxLength={5}
-                      value={cardExpiry}
-                      onChange={(e) => {
-                        let val = e.target.value.replace(/\D/g, '').slice(0, 4);
-                        if (val.length > 2) val = val.slice(0, 2) + '/' + val.slice(2);
-                        setCardExpiry(val);
-                      }}
-                      className="w-full px-2.5 py-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-mono font-medium text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-purple-600 outline-none transition-colors text-center"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] font-medium text-neutral-500 mb-0.5">
-                      Prüfziffer (CVC)
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="password"
-                        placeholder="•••"
-                        maxLength={4}
-                        value={cardCvc}
-                        onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                        className="w-full pl-2.5 pr-6 py-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-mono font-medium text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-purple-600 outline-none transition-colors text-center"
-                      />
-                      <Lock className="w-3 h-3 text-neutral-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-                </div>
-
                 <div>
-                  <label className="block text-[10px] font-medium text-neutral-500 mb-0.5">
-                    Karteninhaber
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Vor- und Nachname"
-                    value={cardHolder}
-                    onChange={(e) => setCardHolder(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-medium text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-purple-600 outline-none transition-colors"
-                  />
+                  <p className="text-xs font-semibold text-neutral-900">Sichere Zahlung über Stripe</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">Deine Kartendaten gibst du erst auf der verschlüsselten Stripe-Zahlungsseite ein. Visa und Mastercard werden unterstützt.</p>
                 </div>
               </div>
             </div>
 
-            {/* Checkout Action Button - linked to settlement account */}
+            {/* Stripe Checkout Action */}
             <button
               type="button"
               disabled={isCheckingOut}
@@ -414,16 +330,18 @@ export default function CartDrawer({
                 <span>Wird übermittelt...</span>
               ) : (
                 <>
-                  <span>Zur Kasse</span>
+                  <span>Jetzt sicher mit Stripe bezahlen</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
 
+            {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
+
             {/* Safe badge */}
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500">
               <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>256-Bit SSL-verschlüsselte Kreditkartenzahlung</span>
+              <span>Sichere Kreditkartenzahlung direkt bei Stripe</span>
             </div>
           </div>
         )}
