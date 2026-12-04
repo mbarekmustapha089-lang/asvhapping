@@ -221,7 +221,8 @@ export default function App() {
           paymentMethod: 'Kreditkarte via Stripe',
           cardHolder: result.customerName || 'Kunde',
           customerEmail: result.customerEmail || '',
-          status: 'neu'
+          status: 'neu',
+          notes: result.shippingDetails?.address ? 'Lieferadresse: ' + [result.shippingDetails.name, result.shippingDetails.address.line1, result.shippingDetails.address.line2, result.shippingDetails.address.postal_code, result.shippingDetails.address.city, result.shippingDetails.address.country].filter(Boolean).join(', ') : undefined
         };
         const existing = JSON.parse(localStorage.getItem('asv_orders') || '[]') as OrderRecord[];
         if (!existing.some((entry) => entry.orderId === order.orderId)) {
