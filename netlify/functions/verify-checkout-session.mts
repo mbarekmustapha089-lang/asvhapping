@@ -24,6 +24,7 @@ export default async (request: Request) => {
       currency?: string;
       customer_details?: { email?: string | null; name?: string | null };
       payment_intent?: string | { id?: string } | null;
+      shipping_details?: { name?: string | null; address?: { line1?: string | null; line2?: string | null; postal_code?: string | null; city?: string | null; country?: string | null } | null } | null;
     };
     if (!response.ok) return json(502, { error: 'Zahlungsstatus konnte nicht geprüft werden.' });
     return json(200, {
@@ -33,6 +34,7 @@ export default async (request: Request) => {
       currency: session.currency,
       customerEmail: session.customer_details?.email || '',
       customerName: session.customer_details?.name || '',
+      shippingDetails: session.shipping_details || null,
       paymentIntentId: typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id || ''
     });
   } catch (error) {
