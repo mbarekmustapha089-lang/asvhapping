@@ -35,7 +35,30 @@ export default function CartDrawer({
   const grandTotal = subtotal + shippingCost;
 
   const handleCheckout = () => {
-    setCheckoutError('Kartenzahlung ist derzeit nicht verfügbar. Es werden keine Kartendaten übertragen oder gespeichert.');
+    setCheckoutError(null);
+
+    const orderNumber = `ASV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const order = {
+      orderNumber,
+      createdAt: new Date().toISOString(),
+      status: 'unpaid',
+      paymentMethod: 'Kreditkarte (nicht bezahlt)',
+      deliveryMethod,
+      items: cartItems,
+      subtotal,
+      shippingCost,
+      total: grandTotal
+    };
+
+    try {
+      const savedOrders = JSON.parse(localStorage.getItem('asv_orders') || '[]');
+      if (!Array.isArray(savedOrders)) throw new Error('Ungültiger Bestellverlauf');
+      localStorage.setItem('asv_orders', JSON.stringify([...savedOrders, order]));
+      setOrderComplete(orderNumber);
+      onClearCart();
+    } catch {
+      setCheckoutError('Die Bestellung konnte in diesem Browser nicht gespeichert werden. Bitte prüfe den verfügbaren Speicherplatz und versuche es erneut.');
+    }
   };
 
   return (
@@ -84,7 +107,7 @@ export default function CartDrawer({
               </p>
             </div>
             <p className="text-xs text-neutral-500 max-w-xs">
-              Eine Bestätigung und Veredelungsauftrag wurden an das Vereinskonto übermittelt.
+              Diese Bestellsimulation wurde in diesem Browser gespeichert. Es wurde keine Zahlung ausgelöst und keine Bestellung an den Verein übermittelt.
             </p>
             <button
               type="button"
@@ -286,37 +309,27 @@ export default function CartDrawer({
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-neutral-900">Kreditkartendaten</p>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">Kartenzahlung ist aktuell nicht eingerichtet. Bitte gib hier keine echten Kartendaten ein.</p>
+                  <p className="text-xs font-semibold text-neutral-900">Kreditkarte ausgewählt</p>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">Dies ist nur eine Bestellsimulation. Es werden keine Kartendaten abgefragt und keine Zahlung ausgelöst.</p>
                 </div>
               </div>
             </div>
 
-            {/* Card form preview only — no card data is collected or transmitted */}
-            <div className="space-y-2">
-              <label className="block text-[11px] font-medium text-neutral-600">Kartennummer</label>
-              <input disabled placeholder="•••• •••• •••• ••••" className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed" />
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-medium text-neutral-600 mb-1">Gültig bis</label>
-                  <input disabled placeholder="MM/JJ" className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed" />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-neutral-600 mb-1">Prüfnummer (CVC)</label>
-                  <input disabled placeholder="CVC" className="w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-2.5 text-sm text-neutral-500 cursor-not-allowed" />
-                </div>
-              </div>
-              <button type="button" disabled className="w-full py-3 bg-purple-950/50 text-white rounded-xl text-xs font-bold cursor-not-allowed">
-                Kartenzahlung derzeit nicht verfügbar
-              </button>
-            </div>
+            {/* Local order simulation — no card details and no payment */}
+            <button
+              type="button"
+              onClick={handleCheckout}
+              className="w-full py-3 bg-purple-950 text-white rounded-xl text-xs font-bold hover:bg-purple-900 transition-all flex items-center justify-center gap-2 shadow-sm"
+            >
+              <span>Bestellung absenden (keine Zahlung)</span>
+            </button>
 
             {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
 
             {/* Safe badge */}
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500">
               <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Keine Kartendaten werden erfasst oder übertragen</span>
+              <span>Keine Kartendaten · keine Zahlung · nur Bestellsimulation</span>
             </div>
           </div>
         )}
