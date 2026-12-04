@@ -23,6 +23,10 @@ export default function CartDrawer({
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('pickup');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderComplete, setOrderComplete] = useState<string | null>(null);
+  const [demoCardNumber, setDemoCardNumber] = useState('');
+  const [demoCardHolder, setDemoCardHolder] = useState('');
+  const [demoExpiry, setDemoExpiry] = useState('');
+  const [demoCvc, setDemoCvc] = useState('');
 
   if (!isOpen) return null;
 
@@ -36,6 +40,14 @@ export default function CartDrawer({
 
   const handleCheckout = () => {
     setCheckoutError(null);
+
+    // Accept only clearly fake demo values. Never store or transmit card fields.
+    if (demoCardNumber.replace(/\s/g, '') !== '0000000000000000' ||
+        demoCardHolder.trim().toUpperCase() !== 'DEMO USER' ||
+        demoExpiry !== '12/30' || demoCvc !== '000') {
+      setCheckoutError('Bitte verwende ausschließlich die angezeigten Demo-Daten. Echte Kartendaten werden nicht angenommen.');
+      return;
+    }
 
     const orderNumber = `ASV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
     const order = {
@@ -300,18 +312,37 @@ export default function CartDrawer({
                 <div className="flex items-center gap-1">
                   <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-neutral-900 text-white tracking-wider">VISA</span>
                   <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-red-600 text-white tracking-wider">MC</span>
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-blue-600 text-white tracking-wider">AMEX</span>
+                  
                 </div>
               </div>
 
-              <div className="bg-white p-3 rounded-xl border border-neutral-200 shadow-2xs flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-purple-50 text-purple-800 flex items-center justify-center shrink-0">
-                  <Lock className="w-4 h-4" />
+              <div className="bg-white p-3 rounded-xl border border-neutral-200 shadow-2xs space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-purple-700 shrink-0" />
+                  <div>
+                    <p className="text-xs font-semibold text-neutral-900">Demo-Kreditkartendaten</p>
+                    <p className="text-[10px] text-amber-700 mt-0.5">Nur Testwerte verwenden – echte Kartendaten werden nicht angenommen oder gespeichert.</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-semibold text-neutral-900">Kreditkarte ausgewählt</p>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">Dies ist nur eine Bestellsimulation. Es werden keine Kartendaten abgefragt und keine Zahlung ausgelöst.</p>
+                <label className="block text-[10px] font-medium text-neutral-600">
+                  Karteninhaber
+                  <input value={demoCardHolder} onChange={(e) => setDemoCardHolder(e.target.value)} autoComplete="off" placeholder="DEMO USER" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
+                </label>
+                <label className="block text-[10px] font-medium text-neutral-600">
+                  Kartennummer (Demo)
+                  <input value={demoCardNumber} onChange={(e) => setDemoCardNumber(e.target.value.replace(/[^0-9 ]/g, '').slice(0, 19))} inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block text-[10px] font-medium text-neutral-600">
+                    Ablaufdatum
+                    <input value={demoExpiry} onChange={(e) => setDemoExpiry(e.target.value.slice(0, 5))} inputMode="numeric" autoComplete="off" placeholder="12/30" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
+                  </label>
+                  <label className="block text-[10px] font-medium text-neutral-600">
+                    CVC (Demo)
+                    <input value={demoCvc} onChange={(e) => setDemoCvc(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" autoComplete="off" placeholder="000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
+                  </label>
                 </div>
+                <p className="text-[10px] text-neutral-500">Demo-Eingaben: 0000 0000 0000 0000 · DEMO USER · 12/30 · 000</p>
               </div>
             </div>
 
@@ -329,7 +360,7 @@ export default function CartDrawer({
             {/* Safe badge */}
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500">
               <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Keine Kartendaten · keine Zahlung · nur Bestellsimulation</span>
+              <span>Nur Demo-Kartendaten · keine echte Zahlung</span>
             </div>
           </div>
         )}
