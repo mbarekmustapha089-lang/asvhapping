@@ -12,13 +12,16 @@ type IncomingItem = {
   };
 };
 
-const json = (statusCode: number, body: unknown) => ({
-  statusCode,
-  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-  body: JSON.stringify(body)
-});
+const json = (statusCode: number, body: unknown): Response =>
+  new Response(JSON.stringify(body), {
+    status: statusCode,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store'
+    }
+  });
 
-export default async (request: Request) => {
+export default async (request: Request): Promise<Response> => {
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
 
   const secretKey = process.env.STRIPE_SECRET_KEY;
