@@ -43,7 +43,7 @@ export default function App() {
           parsed.adminPin = 'fatih123';
           localStorage.setItem('asv_store_settings', JSON.stringify({ ...DEFAULT_STORE_SETTINGS, ...parsed }));
         }
-        return { ...DEFAULT_STORE_SETTINGS, ...parsed, pickupPoint: CLUB_INFO.pickupPoint, notificationEmail: 'th-sportwelt@outlook.de' };
+        return { ...DEFAULT_STORE_SETTINGS, ...parsed, pickupPoint: CLUB_INFO.pickupPoint, pickupTimes: CLUB_INFO.pickupTimes, notificationEmail: 'th-sportwelt@outlook.de' };
       }
     } catch {
       // fallback
@@ -58,8 +58,26 @@ export default function App() {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
+          const knownColorHexes: Record<string, string> = {
+            'violett': '#581c87', 'lila': '#581c87', 'purple': '#581c87',
+            'weiß': '#ffffff', 'weiss': '#ffffff', 'white': '#ffffff',
+            'schwarz': '#171717', 'black': '#171717',
+            'beige': '#e2d9cc', 'sand': '#e2d9cc'
+          };
           const updated = parsed.map((p: Product) => ({
             ...p,
+            colors: (p.colors || []).map((c) => {
+              const knownHex = knownColorHexes[c.name.trim().toLocaleLowerCase('de')];
+              if (!knownHex) return c;
+              return {
+                ...c,
+                hex: knownHex,
+                borderHex: knownHex === '#ffffff' ? '#e2e8f0' : knownHex === '#581c87' ? '#3b0764' : knownHex === '#e2d9cc' ? '#cbd5e1' : '#262626',
+                textColor: knownHex === '#ffffff' || knownHex === '#e2d9cc' ? '#581c87' : '#ffffff',
+                accentHex: knownHex === '#ffffff' || knownHex === '#e2d9cc' ? '#581c87' : '#ffffff'
+              };
+            }),
+            deliveryInfo: p.deliveryInfo ? { ...p.deliveryInfo, pickupTimes: CLUB_INFO.pickupTimes } : p.deliveryInfo,
             category:
               p.id === 'asv-erima-sixwings-quarterzip-white' || p.id === 'asv-erima-sixwings-quarterzip-purple' ? 'Hosen' :
               p.id === 'asv-erima-sixwings-pants-black' ? 'Trainingstops & Jacken' :
