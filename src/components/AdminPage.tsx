@@ -135,16 +135,6 @@ export default function AdminPage({
     }
   };
 
-  const handleQuickLogin = () => {
-    setIsAuthenticated(true);
-    setPinError('');
-    try {
-      localStorage.setItem('asv_admin_logged_in', 'true');
-    } catch {
-      // ignore
-    }
-  };
-
   const handleLogout = () => {
     setIsAuthenticated(false);
     try {
@@ -454,7 +444,7 @@ export default function AdminPage({
                       setPinInput(e.target.value);
                       setPinError('');
                     }}
-                    placeholder="PIN z.B. fatih123"
+                    placeholder="PIN eingeben"
                     className="w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-300 rounded-xl text-sm font-mono tracking-widest text-neutral-900 focus:bg-white focus:border-purple-600 focus:ring-2 focus:ring-purple-100 outline-none transition-all pr-10"
                     autoFocus
                   />
@@ -467,10 +457,6 @@ export default function AdminPage({
                   </button>
                 </div>
                 {pinError && <p className="text-xs text-red-600 mt-1.5 font-medium">{pinError}</p>}
-                <p className="text-[11px] text-neutral-400 mt-1.5 flex items-center gap-1">
-                  <Info className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                  <span>Standard-PIN: <strong>fatih123</strong></span>
-                </p>
               </div>
 
               <div className="pt-2 space-y-2">
@@ -482,14 +468,6 @@ export default function AdminPage({
                   <span>Einloggen</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleQuickLogin}
-                  className="w-full py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <Unlock className="w-3.5 h-3.5 text-purple-700" />
-                  <span>Schnell-Login (Shop-Inhaber)</span>
-                </button>
               </div>
             </form>
 
