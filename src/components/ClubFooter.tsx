@@ -49,7 +49,7 @@ export default function ClubFooter({ clubName, onOpenAdmin }: ClubFooterProps) {
             <div>
               <div className="font-bold text-white text-xs">Fragen zu Größen oder Sammelorder?</div>
               <p className="text-neutral-400 text-[11px] mt-0.5">
-                shop-betreuung@asv-happing.de
+                th-sportwelt@outlook.de
               </p>
               <p className="text-neutral-500 text-[11px]">
                 Wir unterstützen Trainer & Betreuer gerne bei Teambestellungen
