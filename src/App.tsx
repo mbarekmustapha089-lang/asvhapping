@@ -13,7 +13,7 @@ import CartDrawer from './components/CartDrawer';
 import ClubFooter from './components/ClubFooter';
 import AdminPage from './components/AdminPage';
 import { PRODUCTS, CLUB_INFO } from './data/products';
-import { Product, ProductColor, CustomizationOptions, CartItem, StoreSettings } from './types';
+import { Product, ProductColor, CustomizationOptions, CartItem, StoreSettings, OrderRecord } from './types';
 
 const DEFAULT_STORE_SETTINGS: StoreSettings = {
   clubName: CLUB_INFO.name,
@@ -186,6 +186,61 @@ export default function App() {
       console.error('Failed to save settings to localStorage', e);
     }
   };
+
+  // Verify Stripe Checkout returns before recording an order or clearing the cart.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paymentState = params.get('payment');
+    const sessionId = params.get('session_id');
+    if (paymentState === 'cancelled') {
+      sessionStorage.removeItem('asv_pending_checkout');
+      window.history.replaceState({}, '', '/');
+      window.alert('Die Zahlung wurde abgebrochen. Dein Warenkorb bleibt erhalten.');
+      return;
+    }
+    if (paymentState !== 'success' || !sessionId || sessionStorage.getItem('asv_processed_session') === sessionId) return;
+
+    sessionStorage.setItem('asv_processed_session', sessionId);
+    const verifyPayment = async () => {
+      try {
+        const response = await fetch('/api/verify-checkout-session?session_id=' + encodeURIComponent(sessionId));
+        const result = await response.json();
+        if (!response.ok || !result.paid) {
+          sessionStorage.removeItem('asv_processed_session');
+          window.alert('Stripe hat die Zahlung noch nicht als erfolgreich bestätigt. Bitte prüfe deinen Zahlungsstatus in Stripe.');
+          return;
+        }
+
+        const pending = JSON.parse(sessionStorage.getItem('asv_pending_checkout') || 'null') as { items?: CartItem[]; deliveryMethod?: 'pickup' | 'shipping' } | null;
+        const order: OrderRecord = {
+          orderId: 'ASV-' + sessionId.slice(-8).toUpperCase(),
+          timestamp: new Date().toISOString(),
+          items: pending?.items || [],
+          grandTotal: Number(result.amountTotal || 0) / 100,
+          deliveryMethod: pending?.deliveryMethod === 'shipping' ? 'shipping' : 'pickup',
+          paymentMethod: 'Kreditkarte via Stripe',
+          cardHolder: result.customerName || 'Kunde',
+          customerEmail: result.customerEmail || '',
+          status: 'neu'
+        };
+        const existing = JSON.parse(localStorage.getItem('asv_orders') || '[]') as OrderRecord[];
+        if (!existing.some((entry) => entry.orderId === order.orderId)) {
+          localStorage.setItem('asv_orders', JSON.stringify([order, ...existing]));
+        }
+        localStorage.removeItem('asv_pending_checkout');
+        sessionStorage.removeItem('asv_pending_checkout');
+        localStorage.removeItem('asv_cart_items');
+        localStorage.removeItem('sbr_cart_items');
+        setCartItems([]);
+        window.history.replaceState({}, '', '/');
+        window.alert('Zahlung erfolgreich! Deine Bestellung wurde bestätigt. Vielen Dank für deine Bestellung.');
+      } catch {
+        sessionStorage.removeItem('asv_processed_session');
+        window.alert('Die Zahlung wurde durchgeführt, aber die Bestätigung konnte hier nicht geladen werden. Bitte prüfe deine Stripe-Zahlungsübersicht.');
+      }
+    };
+    void verifyPayment();
+  }, []);
 
   // URL & Routing Listeners for Netlify Drag and Drop
   useEffect(() => {
