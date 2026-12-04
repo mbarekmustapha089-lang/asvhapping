@@ -58,7 +58,20 @@ export default function App() {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          const updated = parsed.map((p: Product) => ({
+            ...p,
+            category:
+              p.id === 'asv-erima-sixwings-quarterzip-white' || p.id === 'asv-erima-sixwings-quarterzip-purple' ? 'Hosen' :
+              p.id === 'asv-erima-sixwings-pants-black' ? 'Trainingstops & Jacken' :
+              p.id === 'asv-erima-sixwings-tee-white' ? 'Hoodies & Pullover' : p.category,
+            sizes: p.id === 'asv-erima-sixwings-bag-black'
+              ? p.sizes.filter((s) => s.size.startsWith('S '))
+              : p.id === 'asv-erima-sixwings-sporttasche-classic-black'
+                ? [{ size: 'Einheitsgröße', available: true, stockNote: 'Auf Lager', price: p.price, isKids: false }]
+                : p.sizes
+          }));
+          localStorage.setItem('asv_products', JSON.stringify(updated));
+          return updated;
         }
       }
     } catch {
