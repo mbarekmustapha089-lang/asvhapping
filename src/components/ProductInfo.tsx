@@ -52,8 +52,8 @@ export default function ProductInfo({
 
   const playerNameFee = customization.playerName.trim() ? 4.50 : 0;
   const playerNumberFee = customization.playerNumber.trim() ? 3.50 : 0;
-  const isInitialsFree = Boolean(product.initialsInclusive || product.id === 'asv-erima-sixwings-tee-purple');
-  const initialsFee = customization.initials.trim() ? (isInitialsFree ? 0 : 2.50) : 0;
+  const isInitialsFree = true;
+  const initialsFee = 0;
   const totalCustomizationFee = playerNameFee + playerNumberFee + initialsFee;
   const unitTotal = activeBasePrice + totalCustomizationFee;
   const lineTotal = unitTotal * quantity;
@@ -111,14 +111,14 @@ export default function ProductInfo({
               </span>
             )}
             <span className="text-xs font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">
-              -20% Vereinsrabatt
+              Vereins-Veredelung inklusive
             </span>
           </div>
           <p className="text-[11px] text-neutral-500 mt-0.5">
             {product.kidsPrice && product.adultPrice && product.kidsPrice !== product.adultPrice ? (
               <span>Kinder ({product.kidsPrice.toFixed(2)} €) • Erwachsene ({product.adultPrice.toFixed(2)} €) • inkl. MwSt.</span>
             ) : (
-              <span>inkl. 19% MwSt. • zzgl. evtl. Flockoptionen</span>
+              <span>inkl. 19% MwSt. • Vereinswappen, Vereinsname & Initialen inklusive</span>
             )}
           </p>
         </div>
@@ -335,8 +335,9 @@ export default function ProductInfo({
                 })
               }
               className="w-4 h-4 text-purple-600 rounded-sm border-neutral-300 focus:ring-purple-500"
+              disabled
             />
-            <span>ASV Vereinswappen auf linker Brust (Inklusive)</span>
+            <span>ASV-Vereinswappen auf der Brust (im Preis inklusive)</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
@@ -349,15 +350,16 @@ export default function ProductInfo({
                 })
               }
               className="w-4 h-4 text-purple-600 rounded-sm border-neutral-300 focus:ring-purple-500"
+              disabled
             />
-            <span>Vereinsname "ASV HAPPING" auf dem Rücken (Inklusive)</span>
+            <span>Vereinsname „ASV HAPPING“ auf dem Rücken (im Preis inklusive)</span>
           </label>
         </div>
 
         {/* Custom Individual Player Options */}
         <div className="pt-2 border-t border-purple-200/60 space-y-2.5">
           <div className="text-[11px] font-semibold text-neutral-700">
-            Optionale Spieler-Personalisierung (Live-Vorschau oben aktiv):
+            Zusätzlich inklusive: Spielerinitialen nach Wunsch:
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -408,11 +410,11 @@ export default function ProductInfo({
             <label className="block text-[11px] font-medium text-neutral-600 mb-1">
               {isInitialsFree ? (
                 <span className="flex items-center gap-1.5 text-purple-900 font-semibold">
-                  <span>Initialen unter Erima-Logo (Inklusive / 0,00 €)</span>
+                  <span>Spielerinitialen (im Preis inklusive / 0,00 €)</span>
                   <span className="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-mono font-bold">##</span>
                 </span>
               ) : (
-                <span>Initialen unter dem Wappen (+2,50 €)</span>
+                <span>Spielerinitialen (im Preis inklusive / 0,00 €)</span>
               )}
             </label>
             <input
