@@ -18,7 +18,7 @@ export default function ClubFooter({ clubName, onOpenSizeGuide }: ClubFooterProp
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="flex items-start gap-3.5">
             <div className="w-9 h-9 rounded-xl bg-purple-950 border border-purple-800/80 flex items-center justify-center text-purple-300 shrink-0"><MapPin className="w-4 h-4" /></div>
-            <div><div className="font-bold text-white text-xs">Vereinsheim & Abholung</div><p className="text-neutral-400 text-[11px] mt-0.5">{CLUB_INFO.pickupPoint}</p><p className="text-neutral-500 text-[11px]">{CLUB_INFO.pickupTimes}</p></div>
+            <div><div className="font-bold text-white text-xs">Abholung</div><p className="text-neutral-400 text-[11px] mt-0.5">{CLUB_INFO.pickupPoint}</p><p className="text-neutral-500 text-[11px]">{CLUB_INFO.pickupTimes}</p></div>
           </div>
           <div className="flex items-start gap-3.5">
             <div className="w-9 h-9 rounded-xl bg-purple-950 border border-purple-800/80 flex items-center justify-center text-white shrink-0"><Shield className="w-4 h-4" /></div>
