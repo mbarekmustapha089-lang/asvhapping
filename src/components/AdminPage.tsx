@@ -2057,6 +2057,7 @@ function NewProductModal({
         }
       ],
       sizes: [
+        { size: '116', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
         { size: '128', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
         { size: '140', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
         { size: '152', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
