@@ -38,7 +38,7 @@ function response(statusCode, body, cookie = null) {
 }
 
 export async function handler(event) {
-  const secret = process.env.ADMIN_SESSION_SECRET;
+  const secret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SESSION_sECRET;
   const password = process.env.ADMIN_PASSWORD;
   if (!secret || !password) {
     return response(503, { ok: false, error: "Admin-Zugang ist noch nicht serverseitig eingerichtet. Bitte Netlify-Umgebungsvariablen ADMIN_PASSWORD und ADMIN_SESSION_SECRET setzen." });
