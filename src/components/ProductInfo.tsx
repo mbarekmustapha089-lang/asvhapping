@@ -407,14 +407,7 @@ export default function ProductInfo({
           {/* Player Initials */}
           <div>
             <label className="block text-[11px] font-medium text-neutral-600 mb-1">
-              {isInitialsFree ? (
-                <span className="flex items-center gap-1.5 text-purple-900 font-semibold">
-                  <span>Spielerinitialen (+2,90 €)</span>
-                  <span className="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-mono font-bold">##</span>
-                </span>
-              ) : (
-                <span>Spielerinitialen (im Preis inklusive / 0,00 €)</span>
-              )}
+<span>Spielerinitialen (+2,90 €)</span>
             </label>
             <input
               type="text"
