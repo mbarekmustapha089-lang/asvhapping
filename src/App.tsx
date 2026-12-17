@@ -210,20 +210,9 @@ export default function App() {
     window.addEventListener('popstate', handleUrlChange);
     window.addEventListener('hashchange', handleUrlChange);
 
-    // Keyboard shortcut to toggle admin: Cmd+Shift+A or Ctrl+Shift+A
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-        e.preventDefault();
-        setCurrentView((prev) => (prev === 'admin' ? 'shop' : 'admin'));
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
     return () => {
       window.removeEventListener('popstate', handleUrlChange);
       window.removeEventListener('hashchange', handleUrlChange);
-      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
