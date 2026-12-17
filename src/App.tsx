@@ -335,7 +335,6 @@ export default function App() {
         onOpenCart={() => setIsCartOpen(true)}
         clubName={settings.clubName}
         onUpdateClubName={(name) => handleUpdateSettings({ ...settings, clubName: name })}
-        onOpenAdmin={handleOpenAdmin}
         showAnnouncement={settings.showAnnouncement}
         announcementText={settings.announcementText}
       />
