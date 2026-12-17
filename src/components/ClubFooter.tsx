@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { Shield, Mail, MapPin, Lock, X } from 'lucide-react';
+import { Shield, Mail, MapPin, X } from 'lucide-react';
 import { CLUB_INFO } from '../data/products';
 
 type InfoPage = 'returns' | 'legal' | null;
 
 interface ClubFooterProps {
   clubName: string;
-  onOpenAdmin?: () => void;
   onOpenSizeGuide: () => void;
 }
 
-export default function ClubFooter({ clubName, onOpenAdmin, onOpenSizeGuide }: ClubFooterProps) {
+export default function ClubFooter({ clubName, onOpenSizeGuide }: ClubFooterProps) {
   const [infoPage, setInfoPage] = useState<InfoPage>(null);
 
   return (
@@ -37,7 +36,6 @@ export default function ClubFooter({ clubName, onOpenAdmin, onOpenSizeGuide }: C
           <button onClick={onOpenSizeGuide} className="hover:text-white transition-colors">Größentabelle</button>
           <button onClick={() => setInfoPage('returns')} className="hover:text-white transition-colors">Widerruf & Umtausch von Veredelungen</button>
           <button onClick={() => setInfoPage('legal')} className="hover:text-white transition-colors">Impressum & Datenschutz</button>
-          {onOpenAdmin && <button onClick={onOpenAdmin} className="flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors"><Lock className="w-3 h-3 text-purple-400" /><span>Admin-Bereich</span></button>}
         </div>
       </div>
 
