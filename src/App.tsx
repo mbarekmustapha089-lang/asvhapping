@@ -382,6 +382,7 @@ export default function App() {
       <ClubFooter
         clubName={settings.clubName}
         onOpenAdmin={handleOpenAdmin}
+        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
       />
 
       <a
