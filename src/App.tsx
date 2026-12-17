@@ -257,9 +257,8 @@ export default function App() {
     );
 
     const playerNameFee = customization.playerName.trim() ? 4.50 : 0;
-    const playerNumberFee = customization.playerNumber.trim() ? 3.50 : 0;
-    const isInitialsFree = Boolean(currentProduct.initialsInclusive || currentProduct.id === 'asv-erima-sixwings-tee-purple');
-    const initialsFee = customization.initials.trim() ? (isInitialsFree ? 0 : 2.50) : 0;
+    const playerNumberFee = customization.playerNumber.trim() ? 5.00 : 0;
+    const initialsFee = customization.initials.trim() ? 2.90 : 0;
     const customizationFee = playerNameFee + playerNumberFee + initialsFee;
 
     const newItem: CartItem = {
