@@ -25,13 +25,13 @@ function validSession(event, secret) {
   }
 }
 
-function response(statusCode, body, cookie = "") {
+function response(statusCode, body, cookie = null) {
   return {
     statusCode,
     headers: {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
-      "Set-Cookie": cookie || `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`
+      ...(cookie ? { "Set-Cookie": cookie } : {})
     },
     body: JSON.stringify(body)
   };
