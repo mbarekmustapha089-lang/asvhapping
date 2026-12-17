@@ -51,9 +51,8 @@ export default function ProductInfo({
   );
 
   const playerNameFee = customization.playerName.trim() ? 4.50 : 0;
-  const playerNumberFee = customization.playerNumber.trim() ? 3.50 : 0;
-  const isInitialsFree = true;
-  const initialsFee = 0;
+  const playerNumberFee = customization.playerNumber.trim() ? 5.00 : 0;
+  const initialsFee = customization.initials.trim() ? 2.90 : 0;
   const totalCustomizationFee = playerNameFee + playerNumberFee + initialsFee;
   const unitTotal = activeBasePrice + totalCustomizationFee;
   const lineTotal = unitTotal * quantity;
@@ -118,7 +117,7 @@ export default function ProductInfo({
             {product.kidsPrice && product.adultPrice && product.kidsPrice !== product.adultPrice ? (
               <span>Kinder ({product.kidsPrice.toFixed(2)} €) • Erwachsene ({product.adultPrice.toFixed(2)} €) • inkl. MwSt.</span>
             ) : (
-              <span>inkl. 19% MwSt. • Vereinswappen, Vereinsname & Initialen inklusive</span>
+              <span>inkl. 19% MwSt. • Vereinswappen & Vereinsname inklusive</span>
             )}
           </p>
         </div>
@@ -359,7 +358,7 @@ export default function ProductInfo({
         {/* Custom Individual Player Options */}
         <div className="pt-2 border-t border-purple-200/60 space-y-2.5">
           <div className="text-[11px] font-semibold text-neutral-700">
-            Zusätzlich inklusive: Spielerinitialen nach Wunsch:
+            Spielerinitialen nach Wunsch (+2,90 €):
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -386,7 +385,7 @@ export default function ProductInfo({
             {/* Player Number */}
             <div>
               <label className="block text-[11px] font-medium text-neutral-600 mb-1">
-                Rückennummer (+3,50 €)
+                Rückennummer (+5,00 €)
               </label>
               <input
                 type="text"
@@ -410,7 +409,7 @@ export default function ProductInfo({
             <label className="block text-[11px] font-medium text-neutral-600 mb-1">
               {isInitialsFree ? (
                 <span className="flex items-center gap-1.5 text-purple-900 font-semibold">
-                  <span>Spielerinitialen (im Preis inklusive / 0,00 €)</span>
+                  <span>Spielerinitialen (+2,90 €)</span>
                   <span className="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded font-mono font-bold">##</span>
                 </span>
               ) : (
