@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Shield,
   ShoppingBag,
@@ -56,13 +56,16 @@ export default function AdminPage({
   onBackToShop
 }: AdminPageProps) {
   // Authentication state
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('asv_admin_logged_in') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    fetch('/.netlify/functions/admin-auth', { credentials: 'same-origin' })
+      .then(async (response) => response.ok ? response.json() : { authenticated: false })
+      .then((data) => setIsAuthenticated(data.authenticated === true))
+      .catch(() => setIsAuthenticated(false))
+      .finally(() => setAuthLoading(false));
+  }, []);
   const [pinInput, setPinInput] = useState<string>('');
   const [pinError, setPinError] = useState<string>('');
   const [showPin, setShowPin] = useState<boolean>(false);
@@ -143,28 +146,38 @@ export default function AdminPage({
   };
 
   // Login handler
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const correctPin = settings.adminPin || 'fatih123';
-    if (pinInput.trim() === correctPin || pinInput.trim() === 'fatih123' || pinInput.trim() === 'admin123') {
-      setIsAuthenticated(true);
-      setPinError('');
-      try {
-        localStorage.setItem('asv_admin_logged_in', 'true');
-      } catch {
-        // ignore
+    setPinError('');
+    try {
+      const response = await fetch('/.netlify/functions/admin-auth', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'login', password: pinInput })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setPinError(data.error || 'Anmeldung fehlgeschlagen.');
+        return;
       }
-    } else {
-      setPinError('Ungültige PIN. Bitte versuchen Sie es erneut.');
+      setIsAuthenticated(true);
+      setPinInput('');
+    } catch {
+      setPinError('Der sichere Admin-Server ist momentan nicht erreichbar.');
     }
   };
 
-  const handleLogout = () => {
-    setIsAuthenticated(false);
+  const handleLogout = async () => {
     try {
-      localStorage.removeItem('asv_admin_logged_in');
-    } catch {
-      // ignore
+      await fetch('/.netlify/functions/admin-auth', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' })
+      });
+    } finally {
+      setIsAuthenticated(false);
     }
   };
 
@@ -1454,18 +1467,7 @@ export default function AdminPage({
                       />
                     </div>
 
-                    <div className="max-w-xs">
-                      <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                        Admin-PIN ändern
-                      </label>
-                      <input
-                        type="text"
-                        value={tempSettings.adminPin}
-                        onChange={(e) => setTempSettings({ ...tempSettings, adminPin: e.target.value })}
-                        placeholder="fatih123"
-                        className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-mono tracking-widest text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
-                      />
-                    </div>
+
                   </div>
                 </div>
 
