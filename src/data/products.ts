@@ -9,7 +9,7 @@ export const CLUB_INFO = {
   city: 'Happing (Rosenheim)',
   homeGround: 'Sportanlage ASV Happing, Happinger Str. 77, 83026 Rosenheim (Deutschland)',
   currentBatchDeadline: '15. des Monats',
-  pickupPoint: 'Happinger Str. 77, 83026 Rosenheim (Deutschland)',
+  pickupPoint: 'Happinger Str. 77, 83026 Rosenheim',
   pickupTimes: 'Jeden Tag ab 14:00 im Shop',
   partnerBrand: 'Erima® Sportswear',
   logoUrl: 'https://www.btv.de/.imaging/mte/btv/logo-300hw/vereine/imported/asv-happing/logoImage/LOGO_ASV_HAPPING.jpg.jpeg'
