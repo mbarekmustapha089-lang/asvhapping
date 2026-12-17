@@ -45,9 +45,6 @@ export default function Navbar({
           </div>
           <div>
             <span className="text-sm sm:text-base font-bold text-neutral-900 tracking-tight">{clubName}</span>
-            <p className="text-[11px] text-neutral-500">
-              <span>Ausrüster: <strong>{CLUB_INFO.partnerBrand}</strong></span>
-            </p>
           </div>
         </div>
 
