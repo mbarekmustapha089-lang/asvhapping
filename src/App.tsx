@@ -384,6 +384,16 @@ export default function App() {
         onOpenAdmin={handleOpenAdmin}
       />
 
+      <a
+        href="https://wa.me/4917657940581"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="ASV Happing per WhatsApp kontaktieren"
+        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white shadow-lg transition-transform hover:scale-105"
+      >
+        WhatsApp
+      </a>
+
       {/* Modals & Slide-out Drawers */}
       <SizeGuideModal
         isOpen={isSizeGuideOpen}
