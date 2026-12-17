@@ -16,6 +16,7 @@ export const CLUB_INFO = {
 };
 
 const makeSizesWithKids = (kidsPrice: number, adultPrice: number): ProductSize[] => [
+  { size: '116', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsPrice, isKids: true },
   { size: '128', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsPrice, isKids: true },
   { size: '140', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsPrice, isKids: true },
   { size: '152', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsPrice, isKids: true },
