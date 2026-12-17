@@ -70,12 +70,25 @@ export const PRODUCTS: Product[] = [
         accentHex: '#ffffff'
       }
     ],
-    sizes: makeSizesWithKids(19.90, 21.90),
+    sizes: [
+      { size: '116', available: true, stockNote: 'Auf Lager (Kinder)', price: 19.90, isKids: true },
+      { size: '128', available: true, stockNote: 'Auf Lager (Kinder)', price: 19.90, isKids: true },
+      { size: '140', available: true, stockNote: 'Auf Lager (Kinder)', price: 19.90, isKids: true },
+      { size: '152', available: true, stockNote: 'Auf Lager (Kinder)', price: 19.90, isKids: true },
+      { size: '164', available: true, stockNote: 'Auf Lager (Kinder)', price: 19.90, isKids: true },
+      { size: 'XS', available: true, stockNote: 'Auf Lager', price: 21.90, isKids: false },
+      { size: 'S', available: true, stockNote: 'Auf Lager', price: 21.90, isKids: false },
+      { size: 'M', available: true, stockNote: 'Auf Lager', price: 21.90, isKids: false },
+      { size: 'L', available: true, stockNote: 'Auf Lager', price: 21.90, isKids: false },
+      { size: 'XL', available: true, stockNote: 'Auf Lager', price: 21.90, isKids: false },
+      { size: 'XXL', available: true, stockNote: 'Auf Lager', price: 21.90, isKids: false },
+      { size: '3XL', available: true, stockNote: 'Lieferzeit +2 Tage', price: 21.90, isKids: false }
+    ],
     description:
       'Das offizielle Erima® INTRO Shirt function 2082636 für den ASV Happing kombiniert athletische Schnittführung mit atmungsaktivem, schnelltrocknendem Funktionspolyester und offiziellem Vereinsflock. Spielerinitialen unter dem Erima-Logo sind inklusive!',
     bulletPoints: [
       'Original Erima® INTRO Shirt function 2082636 aus dem offiziellen ASV Happing Shop',
-      'Kindergrößen (128 – 164: 19,90 €) & Erwachsenengrößen (XS – 3XL: 21,90 €)',
+      'Kindergrößen (116 – 164: 19,90 €) & Erwachsenengrößen (XS – 3XL: 21,90 €)',
       'Spielerinitialen unter dem Erima-Logo an der ##-Position kostenlos inklusive!',
       'Offizielles ASV Happing Wappen auf der Brust',
       'Atmungsaktives, feuchtigkeitsregulierendes Erima Quick-Dry Funktionspolyester'
