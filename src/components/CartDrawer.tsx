@@ -69,7 +69,7 @@ export default function CartDrawer({
     0
   );
 
-  const shippingCost = deliveryMethod === 'pickup' ? 0 : 4.90;
+  const shippingCost = deliveryMethod === 'pickup' || subtotal >= 80 ? 0 : 4.90;
   const grandTotal = subtotal + shippingCost;
 
   const handleCheckout = async () => {
@@ -297,10 +297,14 @@ export default function CartDrawer({
                     <span>Postversand</span>
                   </div>
                   <span className="text-[10px] text-neutral-500">
-                    '4,90 € DHL'
+                    {subtotal >= 80 ? 'Kostenlos ab 80 €' : '4,90 € DHL · kostenlos ab 80 €'}
                   </span>
                 </button>
               </div>
+            </div>
+
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-medium text-emerald-800">
+              Kostenloser Versand ab 80,00 € Bestellwert. {subtotal < 80 ? `Noch ${(80 - subtotal).toFixed(2).replace('.', ',')} € bis zum kostenlosen Versand.` : 'Deine Bestellung wird versandkostenfrei geliefert!'}
             </div>
 
             {/* Calculations */}
