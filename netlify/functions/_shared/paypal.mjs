@@ -1,7 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const store = getStore({ name: "asv-happing-shop", consistency: "strong" });
+export const store = getStore({ name: "asv-happing-shop", consistency: "strong", region: "eu-central-1" });
 export function json(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(body) };
 }
