@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { store, json, readBody, paypalToken } from "./_shared/paypal.mjs";
+import { connectStore, json, readBody, paypalToken } from "./_shared/paypal.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") return json(405,{error:"Method not allowed"});
   const body=readBody(event);
   if (!body || !Array.isArray(body.items) || !body.items.length) return json(400,{error:"Your cart is empty or invalid."});
   try {
+    const store=connectStore(event);
     const products=await store.get("products",{type:"json"});
     if (!Array.isArray(products) || !products.length) return json(503,{error:"The shop catalogue has not been synced yet. Please sign in to the shop admin once, then try again."});
     const deliveryMethod=body.deliveryMethod==="shipping"?"shipping":"pickup";
