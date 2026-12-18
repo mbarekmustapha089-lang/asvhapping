@@ -69,7 +69,7 @@ export default function CartDrawer({
     0
   );
 
-  const shippingCost = deliveryMethod === 'pickup' ? 0 : subtotal >= 50 ? 0 : 4.90;
+  const shippingCost = deliveryMethod === 'pickup' ? 0 : 4.90;
   const grandTotal = subtotal + shippingCost;
 
   const handleCheckout = async () => {
@@ -297,7 +297,7 @@ export default function CartDrawer({
                     <span>Postversand</span>
                   </div>
                   <span className="text-[10px] text-neutral-500">
-                    {subtotal >= 50 ? 'Kostenlos ab 50 €' : '4,90 € DHL'}
+                    '4,90 € DHL'
                   </span>
                 </button>
               </div>
