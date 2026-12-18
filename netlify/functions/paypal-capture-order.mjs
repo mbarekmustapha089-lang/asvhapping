@@ -1,4 +1,4 @@
-import { store, json, readBody, paypalToken } from "./_shared/paypal.mjs";
+import { connectStore, json, readBody, paypalToken } from "./_shared/paypal.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") return json(405,{error:"Method not allowed"});
@@ -6,6 +6,7 @@ export async function handler(event) {
   const paypalOrderId=String(body?.orderId||"");
   if (!paypalOrderId || !/^[A-Z0-9-]{8,40}$/i.test(paypalOrderId)) return json(400,{error:"Invalid PayPal order reference."});
   try {
+    const store=connectStore(event);
     const pending=await store.get("pending-"+paypalOrderId,{type:"json"});
     if (!pending) return json(404,{error:"This payment session was not found or has expired."});
     const token=await paypalToken();
