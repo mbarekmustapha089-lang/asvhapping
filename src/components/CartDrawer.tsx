@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X, Trash2, ShoppingBag, Truck, MapPin, CheckCircle, CreditCard, Lock } from 'lucide-react';
 import { CartItem } from '../types';
 import { CLUB_INFO } from '../data/products';
+import PayPalCardCheckout from './PayPalCardCheckout';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -339,6 +340,16 @@ export default function CartDrawer({
             >
               <span>{paymentLoading ? 'PayPal wird geöffnet …' : 'Jetzt sicher mit PayPal bezahlen'}</span>
             </button>
+
+            <div className="border-t border-neutral-200/60 pt-3">
+              <PayPalCardCheckout
+                items={cartItems}
+                deliveryMethod={deliveryMethod}
+                onSuccess={(id) => { setOrderComplete(id); onClearCart(); setPaymentLoading(false); }}
+                onError={setCheckoutError}
+                onLoading={setPaymentLoading}
+              />
+            </div>
 
             {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
 
