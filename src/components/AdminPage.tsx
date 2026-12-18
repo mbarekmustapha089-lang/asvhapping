@@ -86,8 +86,21 @@ export default function AdminPage({
           if (!saved.ok) throw new Error('Could not initialise the secure product catalogue.');
         }
         if (Array.isArray(data.orders)) {
-          setOrders(data.orders);
-          try { localStorage.setItem('asv_orders', JSON.stringify(data.orders)); } catch { /* ignore */ }
+          const legacyOrders = orders.filter((order) => !String(order.paymentMethod || '').toLowerCase().includes('nicht bezahlt'));
+          if (data.orders.length === 0 && legacyOrders.length > 0) {
+            const migrated = await fetch('/.netlify/functions/shop-data', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'save-orders', orders: legacyOrders })
+            });
+            if (!migrated.ok) throw new Error('Could not migrate existing order records.');
+            setOrders(legacyOrders);
+            try { localStorage.setItem('asv_orders', JSON.stringify(legacyOrders)); } catch { /* ignore */ }
+          } else {
+            setOrders(data.orders);
+            try { localStorage.setItem('asv_orders', JSON.stringify(data.orders)); } catch { /* ignore */ }
+          }
         }
       })
       .catch((error) => console.error('Secure shop data sync failed:', error));
