@@ -21,7 +21,7 @@ export default function CartDrawer({
   onRemoveItem,
   onClearCart
 }: CartDrawerProps) {
-  const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('pickup');
+  const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderComplete, setOrderComplete] = useState<string | null>(null);
   const [paymentLoading, setPaymentLoading] = useState(false);
