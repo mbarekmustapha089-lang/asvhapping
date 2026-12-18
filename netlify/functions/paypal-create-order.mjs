@@ -30,7 +30,7 @@ export async function handler(event) {
       items.push(item);
       subtotal+=(unitPrice+customizationFee)*quantity;
     }
-    const shippingCost=deliveryMethod==="pickup"?0:(subtotal>=50?0:4.90);
+    const shippingCost=deliveryMethod==="pickup"?0:4.90;
     const total=Number((subtotal+shippingCost).toFixed(2));
     const token=await paypalToken();
     const base=(process.env.URL||"").replace(/\/$/,"");
