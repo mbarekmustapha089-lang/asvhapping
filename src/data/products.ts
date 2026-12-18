@@ -754,6 +754,7 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const SIZE_CHART = [
+  { size: '116', chest: '55 - 60 cm', waist: '54 - 56 cm', hip: '60 - 64 cm', height: '111 - 122 cm' },
   { size: '128', chest: '61 - 65 cm', waist: '57 - 60 cm', hip: '66 - 70 cm', height: '123 - 132 cm' },
   { size: '140', chest: '66 - 71 cm', waist: '61 - 65 cm', hip: '71 - 76 cm', height: '133 - 144 cm' },
   { size: '152', chest: '72 - 78 cm', waist: '66 - 70 cm', hip: '77 - 82 cm', height: '145 - 156 cm' },
