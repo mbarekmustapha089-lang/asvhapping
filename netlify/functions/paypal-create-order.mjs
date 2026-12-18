@@ -17,7 +17,7 @@ export async function handler(event) {
       const color=(product.colors||[]).find(c=>c.id===raw.selectedColor?.id);
       const quantity=Number(raw.quantity);
       if (!size || !color || !Number.isInteger(quantity) || quantity<1 || quantity>20) return json(400,{error:"Please check the size, colour and quantity of each item."});
-      const unitPrice=Number(size.price ?? product.price);
+      const unitPrice=Number(size.price ?? (size.isKids ? (product.kidsPrice ?? product.price) : (product.adultPrice ?? product.price)));
       if (!Number.isFinite(unitPrice) || unitPrice<0) return json(400,{error:"Invalid product price."});
       const customization=raw.customization||{};
       const playerName=String(customization.playerName||"").trim().slice(0,30);
