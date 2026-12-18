@@ -66,6 +66,7 @@ export interface CartItem {
   id: string;
   productId: string;
   productName: string;
+  productImageUrl?: string;
   selectedColor: ProductColor;
   selectedSize: string;
   customization: CustomizationOptions;
