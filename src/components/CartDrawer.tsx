@@ -174,20 +174,27 @@ export default function CartDrawer({
           <div className="flex-1 overflow-y-auto p-5 divide-y divide-neutral-200">
             {cartItems.map((item) => (
               <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex gap-3.5">
-                {/* Visual Color Pill */}
+                {/* Product image */}
                 <div
-                  className="w-12 h-14 rounded-xl border flex flex-col items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: item.selectedColor.hex,
-                    borderColor: item.selectedColor.borderHex
-                  }}
+                  className="w-20 h-24 rounded-xl border border-neutral-200 bg-white overflow-hidden shrink-0 flex items-center justify-center"
+                  style={{ backgroundColor: item.productImageUrl ? '#ffffff' : item.selectedColor.hex }}
                 >
-                  <span
-                    className="text-[10px] font-bold"
-                    style={{ color: item.selectedColor.textColor }}
-                  >
-                    {item.selectedSize}
-                  </span>
+                  {item.productImageUrl ? (
+                    <img
+                      src={item.productImageUrl}
+                      alt={item.productName}
+                      className="w-full h-full object-contain p-1"
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none';
+                        event.currentTarget.parentElement?.classList.add('bg-neutral-100');
+                      }}
+                    />
+                  ) : (
+                    <span className="text-[11px] font-bold" style={{ color: item.selectedColor.textColor }}>
+                      {item.selectedSize}
+                    </span>
+                  )}
                 </div>
 
                 {/* Details */}
