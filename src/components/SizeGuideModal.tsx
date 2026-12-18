@@ -29,7 +29,7 @@ export default function SizeGuideModal({ isOpen, onClose }: SizeGuideModalProps)
                 Erima® Größentabelle & Passformberatung
               </h3>
               <p className="text-xs text-neutral-500">
-                Kinder (128–164) & Erwachsene (XS–3XL) • Erima® Kollektion • ASV Happing
+                Kinder (116–164) & Erwachsene (XS–3XL) • Erima® Kollektion • ASV Happing
               </p>
             </div>
           </div>
@@ -58,7 +58,7 @@ export default function SizeGuideModal({ isOpen, onClose }: SizeGuideModalProps)
               </thead>
               <tbody className="divide-y divide-neutral-200">
                 {SIZE_CHART.map((row) => {
-                  const isKids = ['128', '140', '152', '164'].includes(row.size);
+                  const isKids = ['116', '128', '140', '152', '164'].includes(row.size);
                   return (
                     <tr key={row.size} className="hover:bg-purple-50/40 transition-colors">
                       <td className="py-2 px-3 font-bold text-neutral-900">{row.size}</td>
