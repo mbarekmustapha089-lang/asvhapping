@@ -332,23 +332,28 @@ export default function CartDrawer({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCheckout}
-              disabled={paymentLoading}
-              className="w-full py-3 bg-[#0070ba] text-white rounded-xl text-xs font-bold hover:bg-[#005ea6] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm"
-            >
-              <span>{paymentLoading ? 'PayPal wird geöffnet …' : 'Jetzt sicher mit PayPal bezahlen'}</span>
-            </button>
+            <div className="grid grid-cols-2 gap-3 items-start">
+              <div className="min-w-0 space-y-2">
+                <div className="text-xs font-semibold text-neutral-800">Mit PayPal bezahlen</div>
+                <button
+                  type="button"
+                  onClick={handleCheckout}
+                  disabled={paymentLoading}
+                  className="w-full min-h-[45px] px-2 py-3 bg-[#0070ba] text-white rounded-xl text-xs font-bold hover:bg-[#005ea6] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm"
+                >
+                  <span>{paymentLoading ? 'PayPal wird geöffnet …' : 'PayPal'}</span>
+                </button>
+              </div>
 
-            <div className="border-t border-neutral-200/60 pt-3">
-              <PayPalCardCheckout
-                items={cartItems}
-                deliveryMethod={deliveryMethod}
-                onSuccess={(id) => { setOrderComplete(id); onClearCart(); setPaymentLoading(false); }}
-                onError={setCheckoutError}
-                onLoading={setPaymentLoading}
-              />
+              <div className="min-w-0">
+                <PayPalCardCheckout
+                  items={cartItems}
+                  deliveryMethod={deliveryMethod}
+                  onSuccess={(id) => { setOrderComplete(id); onClearCart(); setPaymentLoading(false); }}
+                  onError={setCheckoutError}
+                  onLoading={setPaymentLoading}
+                />
+              </div>
             </div>
 
             {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
