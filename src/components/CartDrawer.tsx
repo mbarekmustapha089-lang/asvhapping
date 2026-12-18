@@ -53,7 +53,7 @@ export default function CartDrawer({
       })
       .finally(() => { if (active) setPaymentLoading(false); });
     return () => { active = false; };
-  }, [onClearCart]);
+  }, []);
 
   if (!isOpen) return null;
 
