@@ -188,6 +188,12 @@ export default function App() {
 
   const handleResetProducts = () => {
     setProducts(PRODUCTS);
+    fetch('/.netlify/functions/shop-data', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save-products', products: PRODUCTS })
+    }).catch((error) => console.error('Could not reset shared shop catalogue', error));
     try {
       localStorage.removeItem('asv_products');
     } catch {
