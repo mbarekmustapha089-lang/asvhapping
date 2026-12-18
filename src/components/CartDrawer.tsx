@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Trash2, ShoppingBag, Truck, MapPin, CheckCircle, CreditCard, Lock } from 'lucide-react';
 import { CartItem } from '../types';
 import { CLUB_INFO } from '../data/products';
@@ -23,10 +23,37 @@ export default function CartDrawer({
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('pickup');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderComplete, setOrderComplete] = useState<string | null>(null);
-  const [demoCardNumber, setDemoCardNumber] = useState('');
-  const [demoCardHolder, setDemoCardHolder] = useState('');
-  const [demoExpiry, setDemoExpiry] = useState('');
-  const [demoCvc, setDemoCvc] = useState('');
+  const [paymentLoading, setPaymentLoading] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('paypal') !== 'success') return;
+    const orderId = params.get('token');
+    if (!orderId) {
+      setCheckoutError('PayPal payment reference is missing. Please contact the shop.');
+      return;
+    }
+    let active = true;
+    setPaymentLoading(true);
+    fetch('/.netlify/functions/paypal-capture-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId })
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'PayPal payment could not be verified.');
+        if (!active) return;
+        setOrderComplete(data.orderId);
+        onClearCart();
+        window.history.replaceState({}, '', window.location.pathname);
+      })
+      .catch((error) => {
+        if (active) setCheckoutError(error.message || 'PayPal payment could not be verified.');
+      })
+      .finally(() => { if (active) setPaymentLoading(false); });
+    return () => { active = false; };
+  }, [onClearCart]);
 
   if (!isOpen) return null;
 
@@ -38,38 +65,21 @@ export default function CartDrawer({
   const shippingCost = deliveryMethod === 'pickup' ? 0 : subtotal >= 50 ? 0 : 4.90;
   const grandTotal = subtotal + shippingCost;
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     setCheckoutError(null);
-
-    // Accept only clearly fake demo values. Never store or transmit card fields.
-    if (demoCardNumber.replace(/\s/g, '') !== '0000000000000000' ||
-        demoCardHolder.trim().toUpperCase() !== 'DEMO USER' ||
-        demoExpiry !== '12/30' || demoCvc !== '000') {
-      setCheckoutError('Bitte verwende ausschließlich die angezeigten Demo-Daten. Echte Kartendaten werden nicht angenommen.');
-      return;
-    }
-
-    const orderNumber = `ASV-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-    const order = {
-      orderNumber,
-      createdAt: new Date().toISOString(),
-      status: 'unpaid',
-      paymentMethod: 'Kreditkarte (nicht bezahlt)',
-      deliveryMethod,
-      items: cartItems,
-      subtotal,
-      shippingCost,
-      total: grandTotal
-    };
-
+    setPaymentLoading(true);
     try {
-      const savedOrders = JSON.parse(localStorage.getItem('asv_orders') || '[]');
-      if (!Array.isArray(savedOrders)) throw new Error('Ungültiger Bestellverlauf');
-      localStorage.setItem('asv_orders', JSON.stringify([...savedOrders, order]));
-      setOrderComplete(orderNumber);
-      onClearCart();
-    } catch {
-      setCheckoutError('Die Bestellung konnte in diesem Browser nicht gespeichert werden. Bitte prüfe den verfügbaren Speicherplatz und versuche es erneut.');
+      const response = await fetch('/.netlify/functions/paypal-create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cartItems, deliveryMethod })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.approvalUrl) throw new Error(data.error || 'PayPal checkout could not be started.');
+      window.location.assign(data.approvalUrl);
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : 'PayPal checkout could not be started.');
+      setPaymentLoading(false);
     }
   };
 
@@ -119,7 +129,7 @@ export default function CartDrawer({
               </p>
             </div>
             <p className="text-xs text-neutral-500 max-w-xs">
-              Diese Bestellsimulation wurde in diesem Browser gespeichert. Es wurde keine Zahlung ausgelöst und keine Bestellung an den Verein übermittelt.
+              Deine PayPal-Zahlung wurde erfolgreich bestätigt. Deine Bestellung wurde sicher an den Verein übermittelt.
             </p>
             <button
               type="button"
@@ -302,69 +312,34 @@ export default function CartDrawer({
               </div>
             </div>
 
-            {/* Payment Method - Exclusively Credit Card as requested */}
+            {/* PayPal checkout */}
             <div className="space-y-2 pt-2 border-t border-neutral-200/60">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-neutral-800 flex items-center gap-1.5">
                   <CreditCard className="w-3.5 h-3.5 text-purple-700" />
-                  <span>Zahlungsart: Kreditkarte</span>
+                  <span>Sichere Zahlung mit PayPal</span>
                 </label>
-                <div className="flex items-center gap-1">
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-neutral-900 text-white tracking-wider">VISA</span>
-                  <span aria-label="Mastercard" title="Mastercard" className="inline-flex items-center justify-center w-10 h-6 rounded bg-white border border-neutral-200">
-                    <svg viewBox="0 0 40 26" role="img" aria-hidden="true" className="w-8 h-5">
-                      <circle cx="16" cy="13" r="8" fill="#EB001B" />
-                      <circle cx="24" cy="13" r="8" fill="#F79E1B" fillOpacity="0.95" />
-                      <path d="M20 6.1a8 8 0 0 1 0 13.8 8 8 0 0 1 0-13.8Z" fill="#FF5F00" />
-                    </svg>
-                  </span>
-                  
-                </div>
+                <span className="text-sm font-extrabold italic text-[#003087]">PayPal</span>
               </div>
-
-              <div className="bg-white p-3 rounded-xl border border-neutral-200 shadow-2xs space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-purple-700 shrink-0" />
-                  <div>
-                    <p className="text-xs font-semibold text-neutral-900">Kreditkartendaten</p>
-                  </div>
-                </div>
-                <label className="block text-[10px] font-medium text-neutral-600">
-                  Karteninhaber
-                  <input value={demoCardHolder} onChange={(e) => setDemoCardHolder(e.target.value)} autoComplete="off" placeholder="DEMO USER" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
-                </label>
-                <label className="block text-[10px] font-medium text-neutral-600">
-                  Kartennummer
-                  <input value={demoCardNumber} onChange={(e) => setDemoCardNumber(e.target.value.replace(/[^0-9 ]/g, '').slice(0, 19))} inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="block text-[10px] font-medium text-neutral-600">
-                    Ablaufdatum
-                    <input value={demoExpiry} onChange={(e) => setDemoExpiry(e.target.value.slice(0, 5))} inputMode="numeric" autoComplete="off" placeholder="12/30" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
-                  </label>
-                  <label className="block text-[10px] font-medium text-neutral-600">
-                    CVC
-                    <input value={demoCvc} onChange={(e) => setDemoCvc(e.target.value.replace(/\D/g, '').slice(0, 3))} inputMode="numeric" autoComplete="off" placeholder="000" className="mt-1 w-full rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-900 outline-none focus:border-purple-500" />
-                  </label>
-                </div>
-              </div>
+              <p className="text-[11px] leading-relaxed text-neutral-500">
+                Du wirst sicher zu PayPal weitergeleitet. Dort kannst du mit deinem PayPal-Konto oder den dort angebotenen Zahlungsmethoden bezahlen.
+              </p>
             </div>
 
-            {/* Local order simulation — no card details and no payment */}
             <button
               type="button"
               onClick={handleCheckout}
-              className="w-full py-3 bg-purple-950 text-white rounded-xl text-xs font-bold hover:bg-purple-900 transition-all flex items-center justify-center gap-2 shadow-sm"
+              disabled={paymentLoading}
+              className="w-full py-3 bg-[#0070ba] text-white rounded-xl text-xs font-bold hover:bg-[#005ea6] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm"
             >
-              <span>Bestellung absenden (keine Zahlung)</span>
+              <span>{paymentLoading ? 'PayPal wird geöffnet …' : 'Jetzt sicher mit PayPal bezahlen'}</span>
             </button>
 
             {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
 
-            {/* Safe badge */}
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500">
               <Lock className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Demo-Zahlung – keine Abbuchung</span>
+              <span>Sichere Zahlungsabwicklung über PayPal</span>
             </div>
           </div>
         )}
