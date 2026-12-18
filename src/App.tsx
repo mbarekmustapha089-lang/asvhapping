@@ -146,12 +146,32 @@ export default function App() {
       return [];
     }
   });
-  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [isCartOpen, setIsCartOpen] = useState<boolean>(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paypal') === 'success');
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState<boolean>(false);
+
+  // Load the shared server-side product catalogue so every customer sees the same prices.
+  useEffect(() => {
+    fetch('/.netlify/functions/shop-data')
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (Array.isArray(data?.products) && data.products.length) {
+          setProducts(data.products);
+          try { localStorage.setItem('asv_products', JSON.stringify(data.products)); } catch { /* ignore */ }
+          setCurrentProduct((current) => data.products.find((p: Product) => p.id === current.id) || data.products[0]);
+        }
+      })
+      .catch(() => { /* Keep the locally cached catalogue if the server is temporarily unavailable. */ });
+  }, []);
 
   // Sync products updates
   const handleUpdateProducts = (updated: Product[]) => {
     setProducts(updated);
+    fetch('/.netlify/functions/shop-data', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save-products', products: updated })
+    }).catch((error) => console.error('Could not save shared shop catalogue', error));
     try {
       localStorage.setItem('asv_products', JSON.stringify(updated));
     } catch (e) {
