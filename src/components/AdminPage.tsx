@@ -177,6 +177,7 @@ export default function AdminPage({
   const [productSearch, setProductSearch] = useState<string>('');
   const [productCategoryFilter, setProductCategoryFilter] = useState<string>('all');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [editSizesText, setEditSizesText] = useState<string>('');
   const [isNewProductModalOpen, setIsNewProductModalOpen] = useState<boolean>(false);
 
   // Temp settings form
@@ -407,7 +408,24 @@ export default function AdminPage({
 
   // Product Edit Handlers
   const handleSaveProductEdit = (updatedProduct: Product) => {
-    const updated = products.map((p) => (p.id === updatedProduct.id ? updatedProduct : p));
+    const requestedSizes = editSizesText.split(',').map((size) => size.trim()).filter(Boolean);
+    const uniqueSizes = Array.from(new Set(requestedSizes));
+    const sizes = uniqueSizes.map((size) => {
+      const existing = updatedProduct.sizes.find((item) => item.size.toLowerCase() === size.toLowerCase());
+      return {
+        ...(existing || { available: true, stockNote: 'Auf Lager' }),
+        size,
+        price: updatedProduct.price
+      };
+    });
+    const normalizedProduct: Product = {
+      ...updatedProduct,
+      price: Number(updatedProduct.price) || 0,
+      adultPrice: Number(updatedProduct.price) || 0,
+      kidsPrice: Number(updatedProduct.price) || 0,
+      sizes
+    };
+    const updated = products.map((p) => (p.id === normalizedProduct.id ? normalizedProduct : p));
     onUpdateProducts(updated);
     setEditingProduct(null);
   };
@@ -1332,7 +1350,10 @@ export default function AdminPage({
                     {/* Card Actions */}
                     <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
                       <button
-                        onClick={() => setEditingProduct(product)}
+                        onClick={() => {
+                          setEditingProduct(product);
+                          setEditSizesText(product.sizes.map((size) => size.size).join(', '));
+                        }}
                         className="flex-1 py-1.5 rounded-lg bg-neutral-100 hover:bg-purple-700 hover:text-white text-neutral-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -1868,10 +1889,11 @@ export default function AdminPage({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Standard- / Erwachsenenpreis (€)
+                    Artikelpreis (€) – einheitlich für alle Größen
                   </label>
                   <input
                     type="number"
+                    min="0"
                     step="0.01"
                     value={editingProduct.price}
                     onChange={(e) => {
@@ -1880,37 +1902,24 @@ export default function AdminPage({
                         ...editingProduct,
                         price: val,
                         adultPrice: val,
-                        sizes: editingProduct.sizes.map((s) => ({
-                          ...s,
-                          price: s.isKids ? editingProduct.kidsPrice || val : val
-                        }))
+                        kidsPrice: val,
+                        sizes: editingProduct.sizes.map((size) => ({ ...size, price: val }))
                       });
                     }}
                     className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
                     required
                   />
                 </div>
-
                 <div>
                   <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Kinderpreis (€)
+                    Größen (durch Komma trennen)
                   </label>
                   <input
-                    type="number"
-                    step="0.01"
-                    value={editingProduct.kidsPrice ?? editingProduct.price}
-                    onChange={(e) => {
-                      const val = parseFloat(e.target.value) || 0;
-                      setEditingProduct({
-                        ...editingProduct,
-                        kidsPrice: val,
-                        sizes: editingProduct.sizes.map((s) => ({
-                          ...s,
-                          price: s.isKids ? val : editingProduct.price
-                        }))
-                      });
-                    }}
-                    className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
+                    type="text"
+                    value={editSizesText}
+                    onChange={(e) => setEditSizesText(e.target.value)}
+                    placeholder="z. B. Einheitsgröße"
+                    className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
                   />
                 </div>
               </div>
@@ -2061,7 +2070,6 @@ function NewProductModal({
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Trikots & Funktionsshirts');
   const [price, setPrice] = useState('24.90');
-  const [kidsPrice, setKidsPrice] = useState('21.90');
   const [sku, setSku] = useState(`ASV-${Math.floor(100000 + Math.random() * 900000)}`);
   const [imageUrl, setImageUrl] = useState('');
   const [imageError, setImageError] = useState('');
@@ -2073,8 +2081,7 @@ function NewProductModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const adultP = parseFloat(price) || 24.90;
-    const kidsP = parseFloat(kidsPrice) || adultP;
+    const unitPrice = parseFloat(price) || 24.90;
 
     const newProduct: Product = {
       id: `asv-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
@@ -2087,10 +2094,10 @@ function NewProductModal({
       clubName: 'ASV Happing',
       clubAbbr: 'ASV',
       clubCity: 'Happing (Rosenheim)',
-      price: adultP,
-      adultPrice: adultP,
-      kidsPrice: kidsP,
-      originalPrice: adultP + 5,
+      price: unitPrice,
+      adultPrice: unitPrice,
+      kidsPrice: unitPrice,
+      originalPrice: unitPrice + 5,
       category,
       gender: 'Kinder / Herren / Unisex',
       colors: [
@@ -2104,12 +2111,12 @@ function NewProductModal({
         }
       ],
       sizes: [
-        { size: '116', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
+        { size: '116', available: true, stockNote: 'Auf Lager (Kinder)', price: unitPrice, isKids: true },
         { size: '128', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
         { size: '140', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
         { size: '152', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
         { size: '164', available: true, stockNote: 'Auf Lager (Kinder)', price: kidsP, isKids: true },
-        { size: 'S', available: true, stockNote: 'Auf Lager', price: adultP, isKids: false },
+        { size: 'S', available: true, stockNote: 'Auf Lager', price: unitPrice, isKids: false },
         { size: 'M', available: true, stockNote: 'Auf Lager', price: adultP, isKids: false },
         { size: 'L', available: true, stockNote: 'Auf Lager', price: adultP, isKids: false },
         { size: 'XL', available: true, stockNote: 'Auf Lager', price: adultP, isKids: false },
@@ -2234,33 +2241,19 @@ function NewProductModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                Erwachsenenpreis (€)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                Kinderpreis (€)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={kidsPrice}
-                onChange={(e) => setKidsPrice(e.target.value)}
-                className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-neutral-700 mb-1">
+              Einheitlicher Artikelpreis (€)
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
+              required
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
