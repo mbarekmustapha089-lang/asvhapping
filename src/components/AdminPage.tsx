@@ -66,6 +66,32 @@ export default function AdminPage({
       .catch(() => setIsAuthenticated(false))
       .finally(() => setAuthLoading(false));
   }, []);
+
+  // Sync the catalogue once after the admin has authenticated and load paid orders from secure storage.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    fetch('/.netlify/functions/shop-data?admin=1', { credentials: 'same-origin' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Could not load secure shop data.');
+        return response.json();
+      })
+      .then(async (data) => {
+        if (!Array.isArray(data.products) || !data.products.length) {
+          const saved = await fetch('/.netlify/functions/shop-data', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'save-products', products })
+          });
+          if (!saved.ok) throw new Error('Could not initialise the secure product catalogue.');
+        }
+        if (Array.isArray(data.orders)) {
+          setOrders(data.orders);
+          try { localStorage.setItem('asv_orders', JSON.stringify(data.orders)); } catch { /* ignore */ }
+        }
+      })
+      .catch((error) => console.error('Secure shop data sync failed:', error));
+  }, [isAuthenticated]);
   const [pinInput, setPinInput] = useState<string>('');
   const [pinError, setPinError] = useState<string>('');
   const [showPin, setShowPin] = useState<boolean>(false);
@@ -114,6 +140,14 @@ export default function AdminPage({
   // Save orders helper
   const saveOrders = (updated: OrderRecord[]) => {
     setOrders(updated);
+    fetch('/.netlify/functions/shop-data', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save-orders', orders: updated })
+    }).then((response) => {
+      if (!response.ok) throw new Error('Secure order storage could not be updated.');
+    }).catch((error) => console.error('Failed to save secure orders:', error));
     try {
       localStorage.setItem('asv_orders', JSON.stringify(updated));
     } catch (e) {
