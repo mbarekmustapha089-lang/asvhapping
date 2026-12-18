@@ -34,7 +34,7 @@ export async function handler(event) {
     const token=await paypalToken();
     const base=(process.env.URL||"").replace(/\/$/,"");
     if (!base) return json(503,{error:"Netlify site URL is not configured for PayPal return links."});
-    const response=await fetch("https://api-m.paypal.com/v2/checkout/orders",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({intent:"CAPTURE",purchase_units:[{amount:{currency_code:"EUR",value:total.toFixed(2)},description:"ASV Happing Vereinsshop"}],application_context:{brand_name:"ASV Happing",user_action:"PAY_NOW",return_url:base+"/?paypal=success",cancel_url:base+"/?paypal=cancel"}})});
+    const response=await fetch("https://api-m.paypal.com/v2/checkout/orders",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({intent:"CAPTURE",purchase_units:[{amount:{currency_code:"EUR",value:total.toFixed(2)},description:"ASV Happing Vereinsshop"}],application_context:{brand_name:"ASV Happing",user_action:"PAY_NOW",shipping_preference:deliveryMethod==="shipping"?"GET_FROM_FILE":"NO_SHIPPING",return_url:base+"/?paypal=success",cancel_url:base+"/?paypal=cancel"}})});
     const result=await response.json();
     if (!response.ok || !result.id) return json(502,{error:result.message||"PayPal could not create the payment."});
     await store.setJSON("pending-"+result.id,{paypalOrderId:result.id,items,deliveryMethod,subtotal:Number(subtotal.toFixed(2)),shippingCost,total,createdAt:new Date().toISOString()});
