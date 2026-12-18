@@ -26,6 +26,12 @@ export default function PayPalCardCheckout({
   items, deliveryMethod, onSuccess, onError, onLoading
 }: PayPalCardCheckoutProps) {
   const buttonHost = useRef<HTMLDivElement>(null);
+  const successRef = useRef(onSuccess);
+  const errorRef = useRef(onError);
+  const loadingRef = useRef(onLoading);
+  successRef.current = onSuccess;
+  errorRef.current = onError;
+  loadingRef.current = onLoading;
   const [status, setStatus] = useState('Kreditkartenzahlung wird vorbereitet …');
 
   useEffect(() => {
@@ -61,7 +67,7 @@ export default function PayPalCardCheckout({
           fundingSource: window.paypal.FUNDING.CARD,
           style: { layout: 'vertical', shape: 'rect', label: 'pay', height: 45 },
           createOrder: async () => {
-            onLoading(true);
+            loadingRef.current(true);
             const response = await fetch('/.netlify/functions/paypal-create-order', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -79,15 +85,15 @@ export default function PayPalCardCheckout({
             });
             const result = await response.json();
             if (!response.ok || !result.ok) throw new Error(result.error || 'Die Kartenzahlung konnte nicht bestätigt werden.');
-            onSuccess(result.orderId);
+            successRef.current(result.orderId);
           },
           onCancel: () => {
-            onLoading(false);
-            onError('Die Kartenzahlung wurde abgebrochen. Dein Warenkorb bleibt gespeichert.');
+            loadingRef.current(false);
+            errorRef.current('Die Kartenzahlung wurde abgebrochen. Dein Warenkorb bleibt gespeichert.');
           },
           onError: (error: unknown) => {
             onLoading(false);
-            onError(error instanceof Error ? error.message : 'Kreditkartenzahlung über PayPal ist derzeit nicht verfügbar.');
+            errorRef.current(error instanceof Error ? error.message : 'Kreditkartenzahlung über PayPal ist derzeit nicht verfügbar.');
           }
         });
         await buttons.render(buttonHost.current);
@@ -102,7 +108,7 @@ export default function PayPalCardCheckout({
       cancelled = true;
       buttons?.close?.();
     };
-  }, [items, deliveryMethod, onSuccess, onError, onLoading]);
+  }, [items, deliveryMethod]);
 
   return (
     <div className="space-y-2">
