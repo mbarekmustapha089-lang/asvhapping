@@ -421,8 +421,8 @@ export default function AdminPage({
     const normalizedProduct: Product = {
       ...updatedProduct,
       price: Number(updatedProduct.price) || 0,
-      adultPrice: Number(updatedProduct.price) || 0,
-      kidsPrice: Number(updatedProduct.price) || 0,
+      adultPrice: Number(updatedProduct.adultPrice ?? updatedProduct.price) || 0,
+      kidsPrice: Number(updatedProduct.kidsPrice ?? updatedProduct.price) || 0,
       sizes
     };
     const updated = products.map((p) => (p.id === normalizedProduct.id ? normalizedProduct : p));
@@ -1886,42 +1886,41 @@ export default function AdminPage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Artikelpreis (€) – einheitlich für alle Größen
-                  </label>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Artikelpreis (€)</label>
                   <input
-                    type="number"
-                    min="0"
-                    step="0.01"
+                    type="number" min="0" step="0.01"
                     value={editingProduct.price}
-                    onChange={(e) => {
-                      const val = parseFloat(e.target.value) || 0;
-                      setEditingProduct({
-                        ...editingProduct,
-                        price: val,
-                        adultPrice: val,
-                        kidsPrice: val,
-                        sizes: editingProduct.sizes.map((size) => ({ ...size, price: val }))
-                      });
-                    }}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, price: parseFloat(e.target.value) || 0 })}
                     className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
-                    Größen (durch Komma trennen)
-                  </label>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Erwachsenenpreis (€)</label>
                   <input
-                    type="text"
-                    value={editSizesText}
-                    onChange={(e) => setEditSizesText(e.target.value)}
-                    placeholder="z. B. Einheitsgröße"
+                    type="number" min="0" step="0.01"
+                    value={editingProduct.adultPrice ?? editingProduct.price}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, adultPrice: parseFloat(e.target.value) || 0 })}
                     className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Kinderpreis (€)</label>
+                  <input
+                    type="number" min="0" step="0.01"
+                    value={editingProduct.kidsPrice ?? editingProduct.price}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, kidsPrice: parseFloat(e.target.value) || 0 })}
+                    className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">Größen (durch Komma trennen)</label>
+                <input type="text" value={editSizesText} onChange={(e) => setEditSizesText(e.target.value)}
+                  placeholder="z. B. Einheitsgröße"
+                  className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none" />
               </div>
 
               <div>
@@ -2070,6 +2069,8 @@ function NewProductModal({
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Trikots & Funktionsshirts');
   const [price, setPrice] = useState('24.90');
+  const [adultPrice, setAdultPrice] = useState('24.90');
+  const [kidsPrice, setKidsPrice] = useState('24.90');
   const [sku, setSku] = useState(`ASV-${Math.floor(100000 + Math.random() * 900000)}`);
   const [imageUrl, setImageUrl] = useState('');
   const [imageError, setImageError] = useState('');
@@ -2095,8 +2096,8 @@ function NewProductModal({
       clubAbbr: 'ASV',
       clubCity: 'Happing (Rosenheim)',
       price: unitPrice,
-      adultPrice: unitPrice,
-      kidsPrice: unitPrice,
+      adultPrice: parseFloat(adultPrice) || unitPrice,
+      kidsPrice: parseFloat(kidsPrice) || unitPrice,
       originalPrice: unitPrice + 5,
       category,
       gender: 'Kinder / Herren / Unisex',
@@ -2241,19 +2242,25 @@ function NewProductModal({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-neutral-700 mb-1">
-              Einheitlicher Artikelpreis (€)
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none"
-              required
-            />
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">Artikelpreis (€)</label>
+              <input type="number" min="0" step="0.01" value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-bold text-neutral-900 focus:bg-white focus:border-purple-600 outline-none" required />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">Erwachsenenpreis (€)</label>
+              <input type="number" min="0" step="0.01" value={adultPrice}
+                onChange={(e) => setAdultPrice(e.target.value)}
+                className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-neutral-700 mb-1">Kinderpreis (€)</label>
+              <input type="number" min="0" step="0.01" value={kidsPrice}
+                onChange={(e) => setKidsPrice(e.target.value)}
+                className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-900 focus:bg-white focus:border-purple-600 outline-none" />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
