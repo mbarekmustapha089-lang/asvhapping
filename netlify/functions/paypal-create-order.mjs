@@ -41,7 +41,7 @@ export async function handler(event) {
     await store.setJSON("pending-"+result.id,{paypalOrderId:result.id,items,deliveryMethod,subtotal:Number(subtotal.toFixed(2)),shippingCost,total,createdAt:new Date().toISOString()});
     const approval=result.links?.find(link=>link.rel==="approve")?.href;
     if (!approval) return json(502,{error:"PayPal did not return an approval link."});
-    return json(200,{approvalUrl:approval});
+    return json(200,{approvalUrl:approval,orderId:result.id});
   } catch (error) {
     console.error("PayPal create order:",error);
     return json(500,{error:error.message||"Could not start PayPal checkout."});
