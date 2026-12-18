@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { store, json, readBody, paypalToken } from "./_shared/paypal.mjs";
 
 export async function handler(event) {
@@ -24,7 +25,7 @@ export async function handler(event) {
       const playerNumber=String(customization.playerNumber||"").trim().slice(0,3);
       const initials=String(customization.initials||"").trim().slice(0,8);
       const customizationFee=(playerName?4.50:0)+(playerNumber?5.00:0)+(initials?2.90:0);
-      const item={id:String(raw.id||crypto.randomUUID()),productId:product.id,productName:product.name,selectedColor:color,selectedSize:size.size,customization:{includeClubLogo:!!customization.includeClubLogo,includeBackClubName:!!customization.includeBackClubName,playerName,playerNumber,initials},unitPrice,quantity,customizationFee};
+      const item={id:String(raw.id||randomUUID()),productId:product.id,productName:product.name,selectedColor:color,selectedSize:size.size,customization:{includeClubLogo:!!customization.includeClubLogo,includeBackClubName:!!customization.includeBackClubName,playerName,playerNumber,initials},unitPrice,quantity,customizationFee};
       items.push(item);
       subtotal+=(unitPrice+customizationFee)*quantity;
     }
