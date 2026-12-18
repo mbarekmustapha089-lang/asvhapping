@@ -1,11 +1,11 @@
 import { connectLambda, getStore } from "@netlify/blobs";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-let store;
 export function connectStore(event) {
   connectLambda(event);
-  store = getStore({ name: "asv-happing-shop", consistency: "strong", region: "eu-central-1" });
-  return store;
+  // Strong consistency requires Netlify's uncached edge endpoint, which is
+  // not present in every Functions runtime. Use the supported default mode.
+  return getStore({ name: "asv-happing-shop", region: "eu-central-1" });
 }
 export function json(statusCode, body) {
   return { statusCode, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }, body: JSON.stringify(body) };
