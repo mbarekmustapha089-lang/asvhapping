@@ -16,7 +16,7 @@ export async function handler(event) {
     const paidAmount=result.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
     if (paidAmount?.currency_code!=="EUR" || Number(paidAmount?.value)!==Number(pending.total)) return json(409,{error:"The captured payment amount does not match the order. Please contact the shop."});
     const orderId="ASV-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
-    const order={orderId,timestamp:new Date().toISOString(),items:pending.items,grandTotal:pending.total,deliveryMethod:pending.deliveryMethod,paymentMethod:"PayPal",status:"neu",customerEmail:result.payer?.email_address||"",cardHolder:[result.payer?.name?.given_name,result.payer?.name?.surname].filter(Boolean).join(" ")||"PayPal-Kunde",paypalOrderId,paymentStatus:"COMPLETED",shippingAddress:result.purchase_units?.[0]?.shipping?.address||null};
+    const order={orderId,timestamp:new Date().toISOString(),items:pending.items,grandTotal:pending.total,deliveryMethod:pending.deliveryMethod,paymentMethod:result.payment_source?.card?"Kreditkarte (PayPal)":"PayPal",status:"neu",customerEmail:result.payer?.email_address||"",cardHolder:[result.payer?.name?.given_name,result.payer?.name?.surname].filter(Boolean).join(" ")||"PayPal-Kunde",paypalOrderId,paymentStatus:"COMPLETED",shippingAddress:result.purchase_units?.[0]?.shipping?.address||null};
     const orders=await store.get("orders",{type:"json"})||[];
     orders.unshift(order);
     await store.setJSON("orders",orders);
