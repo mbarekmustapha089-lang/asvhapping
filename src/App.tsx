@@ -291,6 +291,7 @@ export default function App() {
       id: `${currentProduct.id}-${selectedColor.id}-${selectedSize}-${Date.now()}`,
       productId: currentProduct.id,
       productName: currentProduct.name,
+      productImageUrl: currentProduct.imageUrl || currentProduct.fallbackImageUrl,
       selectedColor,
       selectedSize,
       customization: { ...customization },
