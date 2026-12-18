@@ -27,6 +27,11 @@ export default function CartDrawer({
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('paypal') === 'cancel') {
+      setCheckoutError('PayPal payment was cancelled. Your cart is still saved and you can try again.');
+      window.history.replaceState({}, '', window.location.pathname);
+      return;
+    }
     if (params.get('paypal') !== 'success') return;
     const orderId = params.get('token');
     if (!orderId) {
