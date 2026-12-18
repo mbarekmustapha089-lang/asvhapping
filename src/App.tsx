@@ -146,7 +146,7 @@ export default function App() {
       return [];
     }
   });
-  const [isCartOpen, setIsCartOpen] = useState<boolean>(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paypal') === 'success');
+  const [isCartOpen, setIsCartOpen] = useState<boolean>(() => typeof window !== 'undefined' && ['success', 'cancel'].includes(new URLSearchParams(window.location.search).get('paypal') || ''));
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState<boolean>(false);
 
   // Load the shared server-side product catalogue so every customer sees the same prices.
