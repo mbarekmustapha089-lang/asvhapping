@@ -25,6 +25,7 @@ export default function CartDrawer({
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [orderComplete, setOrderComplete] = useState<string | null>(null);
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentPopup, setPaymentPopup] = useState<'paypal' | 'card' | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -332,29 +333,77 @@ export default function CartDrawer({
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 items-start">
-              <div className="min-w-0 space-y-2">
-                <div className="text-xs font-semibold text-neutral-800">Mit PayPal bezahlen</div>
-                <button
-                  type="button"
-                  onClick={handleCheckout}
-                  disabled={paymentLoading}
-                  className="w-full min-h-[45px] px-2 py-3 bg-[#0070ba] text-white rounded-xl text-xs font-bold hover:bg-[#005ea6] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm"
-                >
-                  <span>{paymentLoading ? 'PayPal wird geöffnet …' : 'PayPal'}</span>
-                </button>
-              </div>
-
-              <div className="min-w-0">
-                <PayPalCardCheckout
-                  items={cartItems}
-                  deliveryMethod={deliveryMethod}
-                  onSuccess={(id) => { setOrderComplete(id); onClearCart(); setPaymentLoading(false); }}
-                  onError={setCheckoutError}
-                  onLoading={setPaymentLoading}
-                />
-              </div>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => { setCheckoutError(null); setPaymentPopup('paypal'); }}
+                className="w-full py-3 bg-[#0070ba] text-white rounded-xl text-xs font-bold hover:bg-[#005ea6] transition-all shadow-sm"
+              >
+                Mit PayPal bezahlen
+              </button>
+              <button
+                type="button"
+                onClick={() => { setCheckoutError(null); setPaymentPopup('card'); }}
+                className="w-full py-3 bg-white border border-neutral-300 text-neutral-800 rounded-xl text-xs font-bold hover:bg-neutral-100 transition-all shadow-sm"
+              >
+                <CreditCard className="w-4 h-4 inline-block mr-2" />Mit Kredit- oder Debitkarte bezahlen
+                <span className="ml-2 text-neutral-500 font-semibold">VISA · Mastercard</span>
+              </button>
             </div>
+
+            {paymentPopup && (
+              <div
+                className="fixed inset-0 z-[70] bg-neutral-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+                onClick={() => setPaymentPopup(null)}
+              >
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={paymentPopup === 'paypal' ? 'PayPal-Zahlung' : 'Kartenzahlung'}
+                  className="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl p-5 space-y-4 animate-in zoom-in-95 duration-200"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    aria-label="Fenster schließen"
+                    onClick={() => setPaymentPopup(null)}
+                    className="absolute right-3 top-3 w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:bg-neutral-100"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  <div className="pr-8">
+                    <h3 className="text-base font-bold text-neutral-900">
+                      {paymentPopup === 'paypal' ? 'Sicher mit PayPal bezahlen' : 'Mit Kredit- oder Debitkarte bezahlen'}
+                    </h3>
+                    <p className="text-xs text-neutral-500 mt-1">
+                      Gesamtbetrag: {grandTotal.toFixed(2)} €
+                    </p>
+                  </div>
+                  {paymentPopup === 'paypal' ? (
+                    <>
+                      <p className="text-xs text-neutral-600">Du wirst zur sicheren PayPal-Zahlungsseite weitergeleitet, um die Zahlung abzuschließen.</p>
+                      <button
+                        type="button"
+                        onClick={() => { setPaymentPopup(null); void handleCheckout(); }}
+                        disabled={paymentLoading}
+                        className="w-full py-3 bg-[#0070ba] text-white rounded-xl text-sm font-bold hover:bg-[#005ea6] disabled:opacity-60"
+                      >
+                        {paymentLoading ? 'PayPal wird geöffnet …' : 'Weiter zu PayPal'}
+                      </button>
+                    </>
+                  ) : (
+                    <PayPalCardCheckout
+                      items={cartItems}
+                      deliveryMethod={deliveryMethod}
+                      onSuccess={(id) => { setPaymentPopup(null); setOrderComplete(id); onClearCart(); setPaymentLoading(false); }}
+                      onError={setCheckoutError}
+                      onLoading={setPaymentLoading}
+                    />
+                  )}
+                  {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
+                </div>
+              </div>
+            )}
 
             {checkoutError && <p role="alert" className="text-xs text-red-600 text-center">{checkoutError}</p>}
 
